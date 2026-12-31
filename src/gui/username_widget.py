@@ -284,7 +284,7 @@ class UsernameWidget(QWidget):
 
     def _lbl_section(self, text: str, layout):
         lbl = QLabel(text)
-        lbl.setStyleSheet("color: #484f58; letter-spacing: 1px; font-size: 10px; font-weight: 700;")
+        lbl.setStyleSheet("color: #8b949e; letter-spacing: 1px; font-size: 10px; font-weight: 700;")
         layout.addWidget(lbl)
 
     def _sep(self) -> QFrame:

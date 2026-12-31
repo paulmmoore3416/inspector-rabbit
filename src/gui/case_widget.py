@@ -132,11 +132,11 @@ class CaseWidget(QWidget):
         self.create_btn.setFont(QFont("Ubuntu", 10, QFont.Weight.Bold))
         self.create_btn.setStyleSheet(f"""
             QPushButton {{
-                background: {ACCENT}22; border: 1px solid {ACCENT}55;
+                background: #22{ACCENT[1:]}; border: 1px solid #55{ACCENT[1:]};
                 color: {ACCENT}; border-radius: 8px; padding: 4px 12px;
             }}
-            QPushButton:hover {{ background: {ACCENT}40; border-color: {ACCENT}; }}
-            QPushButton:pressed {{ background: {ACCENT}60; }}
+            QPushButton:hover {{ background: #40{ACCENT[1:]}; border-color: {ACCENT}; }}
+            QPushButton:pressed {{ background: #60{ACCENT[1:]}; }}
         """)
         self.create_btn.clicked.connect(self._create_case)
         lay.addWidget(self.create_btn)
@@ -180,11 +180,11 @@ class CaseWidget(QWidget):
         self.delete_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         self.delete_btn.setStyleSheet("""
             QPushButton {
-                background: #2d0d0d; border: 1px solid #f8514933;
+                background: #2d0d0d; border: 1px solid #33f85149;
                 color: #f85149; border-radius: 7px; font-size: 11px;
             }
             QPushButton:hover { background: #3d1010; border-color: #f85149; }
-            QPushButton:disabled { color: #484f58; border-color: #21262d; background: #010409; }
+            QPushButton:disabled { color: #8b949e; border-color: #21262d; background: #010409; }
         """)
         self.delete_btn.setEnabled(False)
         self.delete_btn.clicked.connect(self._delete_case)
@@ -275,7 +275,7 @@ class CaseWidget(QWidget):
             }}
             QComboBox QAbstractItemView {{
                 background: #0d1117; color: #e6edf3;
-                selection-background-color: {ACCENT}33;
+                selection-background-color: #33{ACCENT[1:]};
             }}
         """)
         status_row.addWidget(self.status_combo)
@@ -283,10 +283,10 @@ class CaseWidget(QWidget):
         save_status_btn.setFixedHeight(34)
         save_status_btn.setStyleSheet(f"""
             QPushButton {{
-                background: {ACCENT}22; border: 1px solid {ACCENT}44;
+                background: #22{ACCENT[1:]}; border: 1px solid #44{ACCENT[1:]};
                 color: {ACCENT}; border-radius: 7px; padding: 4px 14px;
             }}
-            QPushButton:hover {{ background: {ACCENT}40; }}
+            QPushButton:hover {{ background: #40{ACCENT[1:]}; }}
         """)
         save_status_btn.clicked.connect(self._save_status)
         status_row.addWidget(save_status_btn)
@@ -355,11 +355,11 @@ class CaseWidget(QWidget):
         save_notes_btn.setFont(QFont("Ubuntu", 10, QFont.Weight.Bold))
         save_notes_btn.setStyleSheet(f"""
             QPushButton {{
-                background: {ACCENT}22; border: 1px solid {ACCENT}55;
+                background: #22{ACCENT[1:]}; border: 1px solid #55{ACCENT[1:]};
                 color: {ACCENT}; border-radius: 8px; padding: 4px 16px;
             }}
-            QPushButton:hover {{ background: {ACCENT}40; border-color: {ACCENT}; }}
-            QPushButton:pressed {{ background: {ACCENT}60; }}
+            QPushButton:hover {{ background: #40{ACCENT[1:]}; border-color: {ACCENT}; }}
+            QPushButton:pressed {{ background: #60{ACCENT[1:]}; }}
         """)
         save_notes_btn.clicked.connect(self._save_notes)
         notes_lay.addWidget(save_notes_btn)
@@ -394,11 +394,11 @@ class CaseWidget(QWidget):
         self.json_btn.setFont(QFont("Ubuntu", 11, QFont.Weight.Bold))
         self.json_btn.setStyleSheet(f"""
             QPushButton {{
-                background: #1f2937; border: 1px solid {ACCENT}44;
+                background: #1f2937; border: 1px solid #44{ACCENT[1:]};
                 color: {ACCENT}; border-radius: 8px;
             }}
-            QPushButton:hover {{ background: {ACCENT}22; border-color: {ACCENT}; }}
-            QPushButton:disabled {{ color: #484f58; border-color: #21262d; }}
+            QPushButton:hover {{ background: #22{ACCENT[1:]}; border-color: {ACCENT}; }}
+            QPushButton:disabled {{ color: #8b949e; border-color: #21262d; }}
         """)
         self.json_btn.setEnabled(False)
         self.json_btn.clicked.connect(self._export_json)
@@ -411,11 +411,11 @@ class CaseWidget(QWidget):
         self.txt_btn.setFont(QFont("Ubuntu", 11, QFont.Weight.Bold))
         self.txt_btn.setStyleSheet(f"""
             QPushButton {{
-                background: #1f2937; border: 1px solid {ACCENT}44;
+                background: #1f2937; border: 1px solid #44{ACCENT[1:]};
                 color: {ACCENT}; border-radius: 8px;
             }}
-            QPushButton:hover {{ background: {ACCENT}22; border-color: {ACCENT}; }}
-            QPushButton:disabled {{ color: #484f58; border-color: #21262d; }}
+            QPushButton:hover {{ background: #22{ACCENT[1:]}; border-color: {ACCENT}; }}
+            QPushButton:disabled {{ color: #8b949e; border-color: #21262d; }}
         """)
         self.txt_btn.setEnabled(False)
         self.txt_btn.clicked.connect(self._export_txt)
@@ -439,7 +439,7 @@ class CaseWidget(QWidget):
     def _lbl(self, text: str, lay):
         l = QLabel(text)
         l.setStyleSheet(
-            "color: #484f58; font-size: 10px; font-weight: 700; letter-spacing: 1px;"
+            "color: #8b949e; font-size: 10px; font-weight: 700; letter-spacing: 1px;"
         )
         lay.addWidget(l)
 

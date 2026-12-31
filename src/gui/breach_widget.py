@@ -157,7 +157,7 @@ class BreachWidget(QWidget):
         risk_lay.addWidget(self.total_label)
 
         self.severity_label = QLabel("Highest severity: —")
-        self.severity_label.setStyleSheet("color: #484f58; font-size: 12px; border: none;")
+        self.severity_label.setStyleSheet("color: #8b949e; font-size: 12px; border: none;")
         risk_lay.addWidget(self.severity_label)
 
         lay.addWidget(self.risk_frame)
@@ -215,7 +215,7 @@ class BreachWidget(QWidget):
 
     def _lbl(self, text: str, lay):
         l = QLabel(text)
-        l.setStyleSheet("color: #484f58; font-size: 10px; font-weight: 700; letter-spacing: 1px;")
+        l.setStyleSheet("color: #8b949e; font-size: 10px; font-weight: 700; letter-spacing: 1px;")
         lay.addWidget(l)
 
     def _sep(self) -> QFrame:
@@ -255,7 +255,7 @@ class BreachWidget(QWidget):
         self.high_table.setRowCount(0)
         self.total_label.setText("Total breaches: scanning...")
         self.severity_label.setText("Highest severity: —")
-        self.severity_label.setStyleSheet("color: #484f58; font-size: 12px; border: none;")
+        self.severity_label.setStyleSheet("color: #8b949e; font-size: 12px; border: none;")
 
         self.tabs.setTabText(0, "📋 All Breaches (0)")
         self.tabs.setTabText(1, "🔴 High Risk (0)")
@@ -363,13 +363,13 @@ class BreachWidget(QWidget):
 
           <table style='width:100%; border-collapse:collapse; margin-bottom:20px;'>
             <tr>
-              <td style='padding:12px; background:#1c0a0a; border:1px solid #f8514944;
+              <td style='padding:12px; background:#1c0a0a; border:1px solid #44f85149;
                           border-radius:6px; text-align:center; width:25%;'>
                 <div style='font-size:28px; color:#f85149;'>{total}</div>
                 <div style='font-size:11px; color:#8b949e;'>Total Breaches</div>
               </td>
               <td style='width:4%;'></td>
-              <td style='padding:12px; background:#1c1200; border:1px solid #e3b34144;
+              <td style='padding:12px; background:#1c1200; border:1px solid #44e3b341;
                           border-radius:6px; text-align:center; width:25%;'>
                 <div style='font-size:28px; color:#f85149;'>{high_count}</div>
                 <div style='font-size:11px; color:#8b949e;'>High Severity</div>
@@ -390,7 +390,7 @@ class BreachWidget(QWidget):
           </table>
 
           <div style='margin-bottom:12px;'>
-            <span style='color:#484f58; font-size:10px; font-weight:700; letter-spacing:1px;'>
+            <span style='color:#8b949e; font-size:10px; font-weight:700; letter-spacing:1px;'>
               SOURCES CHECKED
             </span>
           </div>
@@ -408,7 +408,7 @@ class BreachWidget(QWidget):
         if self._breaches:
             html += """
             <div style='margin-bottom:8px;'>
-              <span style='color:#484f58; font-size:10px; font-weight:700; letter-spacing:1px;'>
+              <span style='color:#8b949e; font-size:10px; font-weight:700; letter-spacing:1px;'>
                 BREACH LIST
               </span>
             </div>"""
@@ -420,7 +420,7 @@ class BreachWidget(QWidget):
                 <div style='background:#0a0f16; border:1px solid #21262d; border-radius:8px;
                              padding:10px 14px; margin-bottom:8px;'>
                   <span style='color:#e6edf3; font-weight:bold;'>{b.get('breach_name', '?')}</span>
-                  <span style='margin-left:12px; color:#484f58; font-size:11px;'>
+                  <span style='margin-left:12px; color:#8b949e; font-size:11px;'>
                     {b.get('source', '')} | {b.get('date', 'N/A')} |
                     {b.get('count', '?')} records
                   </span>

@@ -86,7 +86,7 @@ QLineEdit, QTextEdit, QPlainTextEdit {
     border-radius: 8px;
     padding: 8px 12px;
     color: #f5f5f7;
-    selection-background-color: #0a84ff44;
+    selection-background-color: #440a84ff;
     selection-color: #f5f5f7;
 }
 QLineEdit:focus, QTextEdit:focus, QPlainTextEdit:focus {
@@ -115,7 +115,7 @@ QPushButton:pressed {
     border: 1px solid #0a84ff;
 }
 QPushButton:disabled {
-    color: #48484a;
+    color: #8e8e93;
     border: 1px solid #2c2c2e;
     background: #1c1c1e;
 }
@@ -193,7 +193,7 @@ QComboBox::down-arrow {
 QComboBox QAbstractItemView {
     background: #2c2c2e;
     border: 1px solid #38383a;
-    selection-background-color: #0a84ff33;
+    selection-background-color: #330a84ff;
     color: #f5f5f7;
     border-radius: 8px;
     padding: 4px;
@@ -256,7 +256,7 @@ QTableWidget, QTableView {
     gridline-color: #2c2c2e;
     border: 1px solid #38383a;
     border-radius: 8px;
-    selection-background-color: #0a84ff22;
+    selection-background-color: #220a84ff;
     selection-color: #f5f5f7;
 }
 QTableWidget::item, QTableView::item {
@@ -264,12 +264,12 @@ QTableWidget::item, QTableView::item {
     border: none;
 }
 QTableWidget::item:selected, QTableView::item:selected {
-    background-color: #0a84ff22;
+    background-color: #220a84ff;
     color: #f5f5f7;
 }
 QHeaderView::section {
     background-color: #242426;
-    color: #636366;
+    color: #98989d;
     padding: 8px 10px;
     border: none;
     border-right: 1px solid #2c2c2e;
@@ -315,7 +315,7 @@ QTabBar::tab {
     border-bottom: 2px solid transparent;
     padding: 9px 18px;
     margin-right: 2px;
-    color: #636366;
+    color: #98989d;
     font-size: 12px;
     font-weight: 500;
 }
@@ -334,7 +334,7 @@ QGroupBox {
     border-radius: 10px;
     margin-top: 16px;
     padding-top: 10px;
-    color: #636366;
+    color: #98989d;
 }
 QGroupBox::title {
     subcontrol-origin: margin;
@@ -342,7 +342,7 @@ QGroupBox::title {
     top: -8px;
     padding: 0 6px;
     background: #1c1c1e;
-    color: #636366;
+    color: #98989d;
     font-size: 10px;
     font-weight: 700;
     text-transform: uppercase;
@@ -364,7 +364,7 @@ QSplitter::handle:vertical {
 QMenuBar {
     background: #161618;
     border-bottom: 1px solid #2c2c2e;
-    color: #636366;
+    color: #98989d;
     padding: 2px;
 }
 QMenuBar::item {
@@ -389,7 +389,7 @@ QMenu::item {
     color: #aeaeb2;
 }
 QMenu::item:selected {
-    background: #0a84ff22;
+    background: #220a84ff;
     color: #f5f5f7;
 }
 QMenu::separator {
@@ -402,7 +402,7 @@ QMenu::separator {
 QStatusBar {
     background: #161618;
     border-top: 1px solid #2c2c2e;
-    color: #48484a;
+    color: #8e8e93;
     font-size: 11px;
     padding: 2px 8px;
 }
@@ -428,7 +428,7 @@ QTreeWidget::item {
     padding: 4px 0;
 }
 QTreeWidget::item:selected {
-    background: #0a84ff22;
+    background: #220a84ff;
     color: #f5f5f7;
 }
 QTreeWidget::item:hover {
@@ -450,7 +450,7 @@ QListWidget::item {
     border-radius: 5px;
 }
 QListWidget::item:selected {
-    background: #0a84ff22;
+    background: #220a84ff;
     color: #f5f5f7;
 }
 QListWidget::item:hover {
@@ -486,17 +486,17 @@ QLabel#titleLabel {
 }
 QLabel#subtitleLabel {
     font-size: 13px;
-    color: #636366;
+    color: #98989d;
 }
 QLabel#sectionLabel {
     font-size: 10px;
     font-weight: 700;
-    color: #48484a;
+    color: #8e8e93;
     text-transform: uppercase;
     letter-spacing: 0.8px;
 }
 QLabel#accentLabel {
-    color: #0a84ff;
+    color: #409cff;
     font-weight: 600;
 }
 QLabel#successLabel {
@@ -542,7 +542,7 @@ QPushButton#sidebarBtn {
     border: none;
     border-radius: 0;
     padding: 0 0 0 16px;
-    color: #48484a;
+    color: #8e8e93;
     text-align: left;
     font-size: 12px;
     font-weight: 500;
@@ -552,13 +552,13 @@ QPushButton#sidebarBtn:hover {
     color: #aeaeb2;
 }
 QPushButton#sidebarBtn:checked {
-    background: #0a84ff18;
+    background: #180a84ff;
     color: #f5f5f7;
     border-left: 2px solid #0a84ff;
 }
 
 QLabel#sidebarSection {
-    color: #3a3a3c;
+    color: #6e6e73;
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 1.5px;
@@ -568,17 +568,17 @@ QLabel#sidebarSection {
 
 QLabel#logoLabel {
     color: #5ac8fa;
-    font-size: 18px;
+    font-size: 17px;
     font-weight: 800;
     letter-spacing: -0.5px;
-    padding: 16px 16px 2px;
+    padding: 0;
 }
 QLabel#logoSubLabel {
-    color: #2c2c2e;
+    color: #8e8e93;
     font-size: 8px;
     letter-spacing: 2px;
     text-transform: uppercase;
-    padding: 0 16px 16px;
+    padding: 0;
 }
 """
 

@@ -50,7 +50,7 @@ def _sep():
 def _section_lbl(text: str) -> QLabel:
     l = QLabel(text)
     l.setStyleSheet(
-        "color: #3a3a3c; font-size: 10px; font-weight: 700; "
+        "color: #6e6e73; font-size: 10px; font-weight: 700; "
         "letter-spacing: 1.2px; background: transparent;"
     )
     return l
@@ -97,7 +97,7 @@ class DarkWebWidget(QWidget):
             "  —  all free, no Tor required"
         )
         t2.setStyleSheet(
-            "color: #636366; font-size: 11px; border: none; background: transparent;"
+            "color: #98989d; font-size: 11px; border: none; background: transparent;"
         )
         vl.addWidget(t1)
         vl.addWidget(t2)
@@ -110,12 +110,12 @@ class DarkWebWidget(QWidget):
         self.export_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         self.export_btn.setStyleSheet(f"""
             QPushButton {{
-                background: {ACCENT}14; border: 1px solid {ACCENT}44;
+                background: #14{ACCENT[1:]}; border: 1px solid #44{ACCENT[1:]};
                 color: {ACCENT}; border-radius: 7px;
                 padding: 4px 14px; font-weight: 600; font-size: 11px;
             }}
-            QPushButton:hover  {{ background: {ACCENT}28; border-color: {ACCENT}88; }}
-            QPushButton:disabled {{ color: #3a3a3c; border-color: #2c2c2e; background: transparent; }}
+            QPushButton:hover  {{ background: #28{ACCENT[1:]}; border-color: #88{ACCENT[1:]}; }}
+            QPushButton:disabled {{ color: #6e6e73; border-color: #2c2c2e; background: transparent; }}
         """)
         self.export_btn.clicked.connect(self._export)
         bl.addWidget(self.export_btn)
@@ -190,7 +190,7 @@ class DarkWebWidget(QWidget):
             QComboBox:hover {{ border-color: #48484a; }}
             QComboBox QAbstractItemView {{
                 background: #2c2c2e; color: #f5f5f7;
-                selection-background-color: {ACCENT}33;
+                selection-background-color: #33{ACCENT[1:]};
                 border: 1px solid #38383a; border-radius: 8px;
             }}
         """)
@@ -213,7 +213,7 @@ class DarkWebWidget(QWidget):
             QComboBox:focus {{ border-color: {ACCENT}; }}
             QComboBox QAbstractItemView {{
                 background: #2c2c2e; color: #f5f5f7;
-                selection-background-color: {ACCENT}33;
+                selection-background-color: #33{ACCENT[1:]};
                 border: 1px solid #38383a;
             }}
         """)
@@ -250,12 +250,12 @@ class DarkWebWidget(QWidget):
         self.scan_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         self.scan_btn.setStyleSheet(f"""
             QPushButton {{
-                background: {ACCENT}22; border: 1px solid {ACCENT}55;
+                background: #22{ACCENT[1:]}; border: 1px solid #55{ACCENT[1:]};
                 color: {ACCENT}; border-radius: 8px; padding: 4px 16px;
             }}
-            QPushButton:hover   {{ background: {ACCENT}40; border-color: {ACCENT}; }}
-            QPushButton:pressed {{ background: {ACCENT}60; }}
-            QPushButton:disabled {{ color: #3a3a3c; border-color: #2c2c2e; background: #161618; }}
+            QPushButton:hover   {{ background: #40{ACCENT[1:]}; border-color: {ACCENT}; }}
+            QPushButton:pressed {{ background: #60{ACCENT[1:]}; }}
+            QPushButton:disabled {{ color: #6e6e73; border-color: #2c2c2e; background: #161618; }}
         """)
         self.scan_btn.clicked.connect(self._start)
         lay.addWidget(self.scan_btn)
@@ -266,12 +266,12 @@ class DarkWebWidget(QWidget):
         self.stop_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         self.stop_btn.setStyleSheet("""
             QPushButton {
-                background: #ff453a22; border: 1px solid #ff453a55;
+                background: #22ff453a; border: 1px solid #55ff453a;
                 color: #ff453a; border-radius: 8px; padding: 4px 16px;
                 font-weight: 600;
             }
-            QPushButton:hover   { background: #ff453a40; border-color: #ff453a; }
-            QPushButton:disabled { color: #3a3a3c; border-color: #2c2c2e; background: #161618; }
+            QPushButton:hover   { background: #40ff453a; border-color: #ff453a; }
+            QPushButton:disabled { color: #6e6e73; border-color: #2c2c2e; background: #161618; }
         """)
         self.stop_btn.clicked.connect(self._stop)
         lay.addWidget(self.stop_btn)
@@ -302,7 +302,7 @@ class DarkWebWidget(QWidget):
         self.score_badge.setFont(QFont("Ubuntu", 13, QFont.Weight.Bold))
         self.score_badge.setFixedHeight(64)
         self.score_badge.setStyleSheet(
-            "color: #3a3a3c; border: 1px solid #2c2c2e; "
+            "color: #6e6e73; border: 1px solid #2c2c2e; "
             "border-radius: 10px; padding: 8px; background: #1c1c1e;"
         )
         self.score_badge.setWordWrap(True)
@@ -346,7 +346,7 @@ class DarkWebWidget(QWidget):
                 background: #1c1c1e;
             }}
             QTabBar::tab {{
-                background: transparent; color: #636366;
+                background: transparent; color: #98989d;
                 border: none; border-bottom: 2px solid transparent;
                 padding: 9px 18px; margin-right: 2px;
                 font-size: 12px; font-weight: 500;
@@ -430,7 +430,7 @@ class DarkWebWidget(QWidget):
 
         detail_title_lbl = QLabel("RESULT DETAIL")
         detail_title_lbl.setStyleSheet(
-            "color: #3a3a3c; font-size: 10px; font-weight: 700; "
+            "color: #6e6e73; font-size: 10px; font-weight: 700; "
             "letter-spacing: 1.2px; background: transparent;"
         )
         detail_header.addWidget(detail_title_lbl)
@@ -442,12 +442,12 @@ class DarkWebWidget(QWidget):
         self.open_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         self.open_btn.setStyleSheet(f"""
             QPushButton {{
-                background: {ACCENT}18; border: 1px solid {ACCENT}44;
+                background: #18{ACCENT[1:]}; border: 1px solid #44{ACCENT[1:]};
                 color: {ACCENT}; border-radius: 6px; padding: 2px 12px;
                 font-weight: 600; font-size: 11px;
             }}
-            QPushButton:hover {{ background: {ACCENT}30; border-color: {ACCENT}; }}
-            QPushButton:disabled {{ color: #3a3a3c; border-color: #2c2c2e; background: transparent; }}
+            QPushButton:hover {{ background: #30{ACCENT[1:]}; border-color: {ACCENT}; }}
+            QPushButton:disabled {{ color: #6e6e73; border-color: #2c2c2e; background: transparent; }}
         """)
         self.open_btn.clicked.connect(self._open_selected_url)
         detail_header.addWidget(self.open_btn)
@@ -463,7 +463,7 @@ class DarkWebWidget(QWidget):
                 font-weight: 600; font-size: 11px;
             }
             QPushButton:hover { background: #3a3a3c; border-color: #48484a; }
-            QPushButton:disabled { color: #3a3a3c; border-color: #2c2c2e; background: transparent; }
+            QPushButton:disabled { color: #6e6e73; border-color: #2c2c2e; background: transparent; }
         """)
         self.copy_url_btn.clicked.connect(self._copy_selected_url)
         detail_header.addWidget(self.copy_url_btn)
@@ -516,10 +516,10 @@ class DarkWebWidget(QWidget):
             }
             QTableWidget::item { padding: 6px 10px; border: none; }
             QTableWidget::item:selected {
-                background: #0a84ff18; color: #f5f5f7;
+                background: #180a84ff; color: #f5f5f7;
             }
             QHeaderView::section {
-                background: #161618; color: #636366;
+                background: #161618; color: #98989d;
                 border: none; border-bottom: 1px solid #2c2c2e;
                 border-right: 1px solid #2c2c2e;
                 padding: 7px 10px; font-size: 10px; font-weight: 700;
@@ -734,7 +734,7 @@ class DarkWebWidget(QWidget):
         if score is None:
             self.score_badge.setText("Exposure Score\n—")
             self.score_badge.setStyleSheet(
-                "color: #3a3a3c; border: 1px solid #2c2c2e; "
+                "color: #6e6e73; border: 1px solid #2c2c2e; "
                 "border-radius: 10px; padding: 8px; background: #1c1c1e;"
             )
             return
@@ -750,8 +750,8 @@ class DarkWebWidget(QWidget):
 
         self.score_badge.setText(f"Exposure Score\n{score}")
         self.score_badge.setStyleSheet(
-            f"color: {c}; border: 1px solid {c}44; "
-            f"border-radius: 10px; padding: 8px; background: {c}0d;"
+            f"color: {c}; border: 1px solid #44{c[1:]}; "
+            f"border-radius: 10px; padding: 8px; background: #0d{c[1:]};"
         )
 
     # ── Exposure report ────────────────────────────────────────────────────────
@@ -797,7 +797,7 @@ class DarkWebWidget(QWidget):
         self.report_lbl.setText(f"""
 <div style='font-family: Ubuntu, sans-serif;'>
 <h2 style='color:{color}; margin:0 0 4px 0;'>{verdict}</h2>
-<p style='color:#636366; margin:0 0 16px 0; font-size:12px;'>
+<p style='color:#98989d; margin:0 0 16px 0; font-size:12px;'>
   Target: <b style='color:#f5f5f7;'>{query}</b>
   &nbsp;·&nbsp; Type: {qtype}
 </p>
@@ -822,15 +822,15 @@ class DarkWebWidget(QWidget):
     <td><b style='color:#f5f5f7;'>{lows}</b> &nbsp;×&nbsp; 1 = <b style='color:#30d158;'>{lows}</b> pts</td>
   </tr>
   <tr>
-    <td style='padding:8px 20px 4px 0; color:#636366;'>Sources checked</td>
+    <td style='padding:8px 20px 4px 0; color:#98989d;'>Sources checked</td>
     <td style='color:#f5f5f7;'>{sources}</td>
   </tr>
   <tr>
-    <td style='padding:4px 20px 4px 0; color:#636366;'>Total results</td>
+    <td style='padding:4px 20px 4px 0; color:#98989d;'>Total results</td>
     <td style='color:#f5f5f7;'>{total}</td>
   </tr>
   <tr>
-    <td style='padding:4px 20px 4px 0; color:#636366;'>Exposure score</td>
+    <td style='padding:4px 20px 4px 0; color:#98989d;'>Exposure score</td>
     <td><b style='color:{color}; font-size:15px;'>{score}</b></td>
   </tr>
 </table>
@@ -874,17 +874,17 @@ class DarkWebWidget(QWidget):
 
         html = (
             f"<b style='color:#f5f5f7;'>{title or '(no title)'}</b><br><br>"
-            f"<span style='color:#636366;'>Source:</span> "
+            f"<span style='color:#98989d;'>Source:</span> "
             f"<span style='color:{ACCENT};'>{source}</span> &nbsp;·&nbsp; "
-            f"<span style='color:#636366;'>Risk:</span> "
+            f"<span style='color:#98989d;'>Risk:</span> "
             f"<span style='color:{risk_color};'>{risk}</span><br><br>"
         )
         if snippet:
-            html += f"<span style='color:#636366;'>Preview:</span><br>"
+            html += f"<span style='color:#98989d;'>Preview:</span><br>"
             html += f"<span style='color:#aeaeb2;'>{snippet}</span><br><br>"
         if url:
-            html += f"<span style='color:#636366;'>URL:</span> "
-            html += f"<span style='color:#0a84ff;'>{url}</span>"
+            html += f"<span style='color:#98989d;'>URL:</span> "
+            html += f"<span style='color:#409cff;'>{url}</span>"
 
         self.detail_text.setHtml(html)
 
@@ -916,7 +916,7 @@ class DarkWebWidget(QWidget):
                 border-radius: 8px; padding: 4px;
             }
             QMenu::item { padding: 7px 20px; color: #aeaeb2; border-radius: 5px; }
-            QMenu::item:selected { background: #0a84ff22; color: #f5f5f7; }
+            QMenu::item:selected { background: #220a84ff; color: #f5f5f7; }
         """)
 
         if url.startswith("http"):

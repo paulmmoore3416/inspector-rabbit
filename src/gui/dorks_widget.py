@@ -86,7 +86,7 @@ class DorksWidget(QWidget):
         hdr_layout = QHBoxLayout(hdr)
         hdr_layout.setContentsMargins(16, 8, 16, 8)
         lbl = QLabel("DORK LIBRARY")
-        lbl.setStyleSheet("color: #484f58; font-size: 10px; font-weight: 700; letter-spacing: 2px;")
+        lbl.setStyleSheet("color: #8b949e; font-size: 10px; font-weight: 700; letter-spacing: 2px;")
         hdr_layout.addWidget(lbl)
         hdr_layout.addStretch()
         layout.addWidget(hdr)
@@ -322,7 +322,7 @@ class DorksWidget(QWidget):
         self.template_name_lbl.setText(
             f"<b style='color:#00f5ff;'>{data['name']}</b> — "
             f"<span style='color:#8b949e;'>{data.get('description', '')}</span>  "
-            f"<span style='color:#484f58;'>{data['template']}</span>"
+            f"<span style='color:#8b949e;'>{data['template']}</span>"
         )
         # Pre-fill custom dork
         self.custom_dork.setText(data['template'])

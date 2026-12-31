@@ -243,7 +243,7 @@ class DomainWidget(QWidget):
 
     def _section_lbl(self, text: str, layout):
         lbl = QLabel(text)
-        lbl.setStyleSheet("color: #484f58; font-size: 10px; font-weight: 700; letter-spacing: 1px;")
+        lbl.setStyleSheet("color: #8b949e; font-size: 10px; font-weight: 700; letter-spacing: 1px;")
         layout.addWidget(lbl)
 
     def _sep(self) -> QFrame:

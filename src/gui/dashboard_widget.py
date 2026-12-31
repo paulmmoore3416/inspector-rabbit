@@ -59,7 +59,7 @@ class HeroBanner(QFrame):
 
         subtitle = QLabel("Advanced Open Source Intelligence Suite  ·  v1.7.0  ·  24 Modules")
         subtitle.setFont(QFont("Ubuntu", 12))
-        subtitle.setStyleSheet("color: #636366; border: none; background: transparent;")
+        subtitle.setStyleSheet("color: #98989d; border: none; background: transparent;")
         text_col.addWidget(subtitle)
 
         tags_row = QHBoxLayout()
@@ -74,8 +74,8 @@ class HeroBanner(QFrame):
             badge = QLabel(text)
             badge.setStyleSheet(f"""
                 color: {color};
-                background: {color}1a;
-                border: 1px solid {color}44;
+                background: #1a{color[1:]};
+                border: 1px solid #44{color[1:]};
                 border-radius: 5px;
                 padding: 2px 9px;
                 font-size: 10px;
@@ -138,7 +138,7 @@ class StatCard(QFrame):
 
         lbl = QLabel(label.upper())
         lbl.setStyleSheet(
-            "color: #636366; font-size: 10px; font-weight: 700; "
+            "color: #98989d; font-size: 10px; font-weight: 700; "
             "letter-spacing: 1px; border: none; background: transparent;"
         )
         layout.addWidget(lbl)
@@ -163,7 +163,7 @@ class FeatureCard(QFrame):
             QFrame#featureCard {{
                 background: #2c2c2e;
                 border: 1px solid #38383a;
-                border-top: 2px solid {color}66;
+                border-top: 2px solid #66{color[1:]};
                 border-radius: 10px;
             }}
             QFrame#featureCard:hover {{
@@ -192,7 +192,7 @@ class FeatureCard(QFrame):
         desc_lbl = QLabel(description)
         desc_lbl.setWordWrap(True)
         desc_lbl.setStyleSheet(
-            "color: #636366; font-size: 11px; border: none; background: transparent;"
+            "color: #98989d; font-size: 11px; border: none; background: transparent;"
         )
         layout.addWidget(desc_lbl)
         layout.addStretch()
@@ -202,8 +202,8 @@ class FeatureCard(QFrame):
         self.action_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         self.action_btn.setStyleSheet(f"""
             QPushButton {{
-                background: {color}18;
-                border: 1px solid {color}44;
+                background: #18{color[1:]};
+                border: 1px solid #44{color[1:]};
                 color: {color};
                 border-radius: 6px;
                 padding: 2px 12px;
@@ -211,11 +211,11 @@ class FeatureCard(QFrame):
                 font-size: 11px;
             }}
             QPushButton:hover {{
-                background: {color}30;
-                border: 1px solid {color}88;
+                background: #30{color[1:]};
+                border: 1px solid #88{color[1:]};
             }}
             QPushButton:pressed {{
-                background: {color}44;
+                background: #44{color[1:]};
             }}
         """)
         self.action_btn.clicked.connect(self._on_click)
@@ -245,7 +245,7 @@ def _section_label(text: str) -> QWidget:
 
     lbl = QLabel(text)
     lbl.setStyleSheet(
-        "color: #48484a; font-size: 10px; font-weight: 700; "
+        "color: #8e8e93; font-size: 10px; font-weight: 700; "
         "letter-spacing: 1.2px; background: transparent;"
     )
     h.addWidget(lbl)
@@ -288,7 +288,7 @@ class DashboardWidget(QWidget):
         stats_grid = QGridLayout()
         stats_grid.setSpacing(10)
         for i, (val, lbl, col, ico) in enumerate([
-            ("100+", "Sites Checked",      _TEAL,   "🌐"),
+            ("260+", "Sites Checked",      _TEAL,   "🌐"),
             ("24+",  "OSINT Modules",      _PURPLE, "🔧"),
             ("8",    "DNS Record Types",   _GREEN,  "📡"),
             ("60+",  "Dork Templates",     _ORANGE, "🔍"),
@@ -306,7 +306,7 @@ class DashboardWidget(QWidget):
 
         features = [
             ("👤", "Username Hunt",
-             "Async search across 100+ social platforms simultaneously.",
+             "Live-validated rules for 260+ sites, hits re-confirmed.",
              "Launch →", _TEAL, "username"),
             ("🌐", "Domain Intelligence",
              "WHOIS · DNS · SSL · subdomains · headers · Shodan.",
@@ -410,8 +410,8 @@ class DashboardWidget(QWidget):
             btn.setCursor(Qt.CursorShape.PointingHandCursor)
             btn.setStyleSheet(f"""
                 QPushButton {{
-                    background: {color}14;
-                    border: 1px solid {color}33;
+                    background: #14{color[1:]};
+                    border: 1px solid #33{color[1:]};
                     color: {color};
                     border-radius: 7px;
                     padding: 4px 12px;
@@ -419,10 +419,10 @@ class DashboardWidget(QWidget):
                     font-weight: 600;
                 }}
                 QPushButton:hover {{
-                    background: {color}28;
-                    border: 1px solid {color}77;
+                    background: #28{color[1:]};
+                    border: 1px solid #77{color[1:]};
                 }}
-                QPushButton:pressed {{ background: {color}3c; }}
+                QPushButton:pressed {{ background: #3c{color[1:]}; }}
             """)
             btn.clicked.connect(lambda _c, p=page: self.navigate_to.emit(p))
             qa_layout.addWidget(btn)
@@ -434,7 +434,7 @@ class DashboardWidget(QWidget):
         disc.setStyleSheet("""
             QFrame {
                 background: #1e1a10;
-                border: 1px solid #ff9f0a33;
+                border: 1px solid #33ff9f0a;
                 border-radius: 10px;
             }
         """)
@@ -449,7 +449,7 @@ class DashboardWidget(QWidget):
 
         disc_text = QLabel(
             "<b style='color:#ff9f0a;'>Educational &amp; Authorized Use Only</b><br>"
-            "<span style='color:#636366; font-size:12px;'>"
+            "<span style='color:#98989d; font-size:12px;'>"
             "Inspector Rabbit is designed for security research, CTF competitions, "
             "and authorized penetration testing. Only investigate targets you have "
             "explicit permission to examine."

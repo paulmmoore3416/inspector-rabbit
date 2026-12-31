@@ -129,7 +129,7 @@ class PasteWidget(QWidget):
 
         # Risk summary
         self.risk_label = QLabel("Risk: —")
-        self.risk_label.setStyleSheet("color: #484f58; font-size: 12px; border: none;")
+        self.risk_label.setStyleSheet("color: #8b949e; font-size: 12px; border: none;")
         lay.addWidget(self.risk_label)
 
         copy_btn = QPushButton("📋 Copy All Results")
@@ -185,7 +185,7 @@ class PasteWidget(QWidget):
 
     def _lbl(self, text, lay):
         l = QLabel(text)
-        l.setStyleSheet("color: #484f58; font-size: 10px; font-weight: 700; letter-spacing: 1px;")
+        l.setStyleSheet("color: #8b949e; font-size: 10px; font-weight: 700; letter-spacing: 1px;")
         lay.addWidget(l)
 
     def _sep(self):

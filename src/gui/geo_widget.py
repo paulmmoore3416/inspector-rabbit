@@ -188,18 +188,18 @@ class GeoWidget(QWidget):
         self.track_btn.setFont(QFont("Ubuntu", 11, QFont.Weight.Bold))
         self.track_btn.setStyleSheet(f"""
             QPushButton {{
-                background: {ACCENT}22;
-                border: 1px solid {ACCENT}55;
+                background: #22{ACCENT[1:]};
+                border: 1px solid #55{ACCENT[1:]};
                 color: {ACCENT};
                 border-radius: 8px;
                 padding: 4px 20px;
             }}
             QPushButton:hover {{
-                background: {ACCENT}40;
+                background: #40{ACCENT[1:]};
                 border-color: {ACCENT};
             }}
-            QPushButton:pressed {{ background: {ACCENT}60; }}
-            QPushButton:disabled {{ color: #484f58; border-color: #21262d; background: #010409; }}
+            QPushButton:pressed {{ background: #60{ACCENT[1:]}; }}
+            QPushButton:disabled {{ color: #8b949e; border-color: #21262d; background: #010409; }}
         """)
         self.track_btn.clicked.connect(self._start)
         input_row.addWidget(self.track_btn)

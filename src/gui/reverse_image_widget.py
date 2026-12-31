@@ -169,7 +169,7 @@ class ReverseImageWidget(QWidget):
 
         # GPS summary label
         self.gps_label = QLabel("No GPS data found")
-        self.gps_label.setStyleSheet("color: #484f58; font-size: 11px; border: none;")
+        self.gps_label.setStyleSheet("color: #8b949e; font-size: 11px; border: none;")
         self.gps_label.setWordWrap(True)
         lay.addWidget(self.gps_label)
 
@@ -195,7 +195,7 @@ class ReverseImageWidget(QWidget):
         self.preview_label = QLabel("Load an image to see preview")
         self.preview_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.preview_label.setFont(QFont("Ubuntu", 12))
-        self.preview_label.setStyleSheet("color: #484f58; background: #0d1117; border: none;")
+        self.preview_label.setStyleSheet("color: #8b949e; background: #0d1117; border: none;")
         self.preview_label.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         scroll.setWidget(self.preview_label)
         preview_lay.addWidget(scroll)
@@ -234,7 +234,7 @@ class ReverseImageWidget(QWidget):
 
         note = QLabel("Requires an image URL to be loaded first.")
         note.setFont(QFont("Ubuntu", 10))
-        note.setStyleSheet("color: #484f58; border: none;")
+        note.setStyleSheet("color: #8b949e; border: none;")
         lay.addWidget(note)
 
         lay.addWidget(self._sep())
@@ -259,7 +259,7 @@ class ReverseImageWidget(QWidget):
                     border-radius: 10px;
                 }}
                 QFrame:hover {{
-                    border: 1px solid {color}44;
+                    border: 1px solid #44{color[1:]};
                     background: #161b22;
                 }}
             """)
@@ -277,15 +277,15 @@ class ReverseImageWidget(QWidget):
             btn.setFixedWidth(140)
             btn.setStyleSheet(f"""
                 QPushButton {{
-                    background: {color}22;
-                    border: 1px solid {color}66;
+                    background: #22{color[1:]};
+                    border: 1px solid #66{color[1:]};
                     border-radius: 6px;
                     color: {color};
                     font-weight: 600;
                     font-size: 11px;
                 }}
                 QPushButton:hover {{
-                    background: {color}44;
+                    background: #44{color[1:]};
                     border: 1px solid {color};
                     color: #e6edf3;
                 }}
@@ -317,7 +317,7 @@ class ReverseImageWidget(QWidget):
 
     def _lbl(self, text: str, lay):
         l = QLabel(text)
-        l.setStyleSheet("color: #484f58; font-size: 10px; font-weight: 700; letter-spacing: 1px;")
+        l.setStyleSheet("color: #8b949e; font-size: 10px; font-weight: 700; letter-spacing: 1px;")
         lay.addWidget(l)
 
     def _sep(self) -> QFrame:
@@ -375,7 +375,7 @@ class ReverseImageWidget(QWidget):
         self.img_info_label.setText("")
         self.exif_tree.clear()
         self.gps_label.setText("No GPS data found")
-        self.gps_label.setStyleSheet("color: #484f58; font-size: 11px; border: none;")
+        self.gps_label.setStyleSheet("color: #8b949e; font-size: 11px; border: none;")
 
     # ------------------------------------------------------------------
     # Slots

@@ -42,6 +42,9 @@ Reliability, accuracy and automation release.
 - Dorks page ignored the saved default engine and search delay.
 - Crawler: response bodies are bounded by a deadline; no more XML-as-HTML parser warnings.
 - Phone (CLI/Batch): impossible numbers no longer show a fabricated E.164 form.
+- **GUI contrast**: tinted badges, buttons and borders used CSS-style `#RRGGBBAA` colours, which Qt reads as
+  `#AARRGGBB`. Purple badges rendered as solid green and teal buttons as olive. All 84 occurrences were converted, and
+  secondary and disabled text was raised to readable contrast (was as low as 1.2:1). The sidebar title no longer clips.
 
 ---
 

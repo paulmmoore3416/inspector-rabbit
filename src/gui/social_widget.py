@@ -159,7 +159,7 @@ class SocialWidget(QWidget):
         lay.addStretch()
 
         self.profile_count_label = QLabel("Profiles found: 0")
-        self.profile_count_label.setStyleSheet("color: #484f58; font-size: 12px; border: none;")
+        self.profile_count_label.setStyleSheet("color: #8b949e; font-size: 12px; border: none;")
         lay.addWidget(self.profile_count_label)
 
         return panel
@@ -214,7 +214,7 @@ class SocialWidget(QWidget):
 
         self._placeholder_open = QLabel("Scan a username to see profile links here.")
         self._placeholder_open.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self._placeholder_open.setStyleSheet("color: #484f58; font-size: 12px; border: none;")
+        self._placeholder_open.setStyleSheet("color: #8b949e; font-size: 12px; border: none;")
         self._open_profiles_grid.addWidget(self._placeholder_open, 0, 0)
 
         scroll.setWidget(self._open_profiles_inner)
@@ -241,7 +241,7 @@ class SocialWidget(QWidget):
 
     def _lbl(self, text: str, lay):
         l = QLabel(text)
-        l.setStyleSheet("color: #484f58; font-size: 10px; font-weight: 700; letter-spacing: 1px;")
+        l.setStyleSheet("color: #8b949e; font-size: 10px; font-weight: 700; letter-spacing: 1px;")
         lay.addWidget(l)
 
     def _sep(self) -> QFrame:
@@ -368,7 +368,7 @@ class SocialWidget(QWidget):
         btn.setStyleSheet(f"""
             QPushButton {{
                 background: #0d1117;
-                border: 1px solid {color}44;
+                border: 1px solid #44{color[1:]};
                 border-radius: 10px;
                 color: {color};
                 font-weight: 600;
@@ -460,9 +460,9 @@ class SocialWidget(QWidget):
         html += """
           <table style='width:100%; border-collapse:collapse; margin-bottom:16px;'>
             <tr style='background:#161b22;'>
-              <th style='padding:8px 12px; text-align:left; color:#484f58; font-size:10px;
+              <th style='padding:8px 12px; text-align:left; color:#8b949e; font-size:10px;
                           letter-spacing:1px; border-bottom:1px solid #21262d;'>FIELD</th>
-              <th style='padding:8px 12px; text-align:left; color:#484f58; font-size:10px;
+              <th style='padding:8px 12px; text-align:left; color:#8b949e; font-size:10px;
                           letter-spacing:1px; border-bottom:1px solid #21262d;'>VALUE</th>
             </tr>
         """
@@ -499,7 +499,7 @@ class SocialWidget(QWidget):
         if extra:
             html += """
             <div style='margin-bottom:8px;'>
-              <span style='color:#484f58; font-size:10px; font-weight:700; letter-spacing:1px;'>
+              <span style='color:#8b949e; font-size:10px; font-weight:700; letter-spacing:1px;'>
                 EXTRA DATA
               </span>
             </div>

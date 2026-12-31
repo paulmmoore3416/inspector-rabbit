@@ -129,7 +129,7 @@ class TimelineWidget(QWidget):
         fb_lay.addWidget(self.search_input, 1)
 
         self.count_label = QLabel("0 events")
-        self.count_label.setStyleSheet("color: #484f58; font-size: 11px;")
+        self.count_label.setStyleSheet("color: #8b949e; font-size: 11px;")
         fb_lay.addWidget(self.count_label)
 
         layout.addWidget(filter_bar)

@@ -357,7 +357,7 @@ class MainWindow(QMainWindow):
             QStatusBar {
                 background: #010409;
                 border-top: 1px solid #21262d;
-                color: #484f58;
+                color: #8b949e;
                 font-size: 11px;
             }
         """)

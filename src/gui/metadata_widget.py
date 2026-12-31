@@ -116,7 +116,7 @@ class MetadataWidget(QWidget):
         lay.addStretch()
 
         self.gps_label = QLabel("📍 No GPS found")
-        self.gps_label.setStyleSheet("color: #484f58; font-size: 11px; border: none;")
+        self.gps_label.setStyleSheet("color: #8b949e; font-size: 11px; border: none;")
         self.gps_label.setWordWrap(True)
         lay.addWidget(self.gps_label)
 
@@ -187,7 +187,7 @@ class MetadataWidget(QWidget):
 
     def _lbl(self, text, lay):
         l = QLabel(text)
-        l.setStyleSheet("color: #484f58; font-size: 10px; font-weight: 700; letter-spacing: 1px;")
+        l.setStyleSheet("color: #8b949e; font-size: 10px; font-weight: 700; letter-spacing: 1px;")
         lay.addWidget(l)
 
     def _sep(self):
