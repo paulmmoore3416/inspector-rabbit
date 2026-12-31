@@ -109,30 +109,53 @@ def check_disposable(domain: str) -> bool:
     return any('.'.join(parts[i:]) in lst for i in range(len(parts) - 1))
 
 
-def _smtp_rcpt(mx: str, addresses: List[str], sender: str) -> Tuple[List[int], str]:
+def _smtp_rcpt(mx: str, addresses: List[str], sender: str) -> List[Tuple[int, str]]:
+    """RCPT TO each address in one session; returns [(code, message), ...]."""
     server = smtplib.SMTP(timeout=12)
-    server.connect(mx, 25)
-    server.ehlo_or_helo_if_needed()
     try:
-        if server.has_extn('starttls'):
-            server.starttls()
-            server.ehlo()
-    except Exception:
-        pass
-    code, msg = server.mail(sender)
-    if code != 250:
-        server.quit()
-        raise smtplib.SMTPResponseException(code, msg)
-    codes, last = [], ''
-    for addr in addresses:
-        c, m = server.rcpt(addr)
-        codes.append(c)
-        last = m.decode(errors='replace') if isinstance(m, bytes) else str(m)
-    try:
-        server.quit()
-    except Exception:
-        pass
-    return codes, last
+        server.connect(mx, 25)
+        server.ehlo_or_helo_if_needed()
+        try:
+            if server.has_extn('starttls'):
+                server.starttls()
+                server.ehlo()
+        except Exception:
+            pass
+        code, msg = server.mail(sender)
+        if code != 250:
+            raise smtplib.SMTPResponseException(code, msg)
+        out = []
+        for addr in addresses:
+            c, m = server.rcpt(addr)
+            out.append((c, m.decode(errors='replace') if isinstance(m, bytes) else str(m)))
+        return out
+    finally:
+        try:
+            server.quit()
+        except Exception:
+            server.close()
+
+
+# A 5xx that is about *us* (IP reputation, SPF, rDNS, policy) rather than the
+# mailbox. Reading these as "mailbox does not exist" was a false negative.
+_POLICY_REJECT = re.compile(
+    r'spamhaus|spamcop|barracuda|blocklist|blacklist|block ?list|\brbl\b|dnsbl|'
+    r'\bspf\b|reverse dns|rdns|ptr record|policy|reputation|not permitted to relay|'
+    r'relay (?:access )?denied|too many|rate limit|try again later|'
+    r'dynamic ip|residential|client host|sender address rejected|5\.7\.\d', re.I)
+
+
+def classify_rcpt(code: int, msg: str) -> str:
+    """'accepted' | 'rejected' | 'policy' | 'temporary' | 'unknown' for one RCPT reply."""
+    if code in (250, 251):
+        return 'accepted'
+    if 400 <= code < 500:
+        return 'temporary'
+    if code >= 500 and _POLICY_REJECT.search(msg or ''):
+        return 'policy'
+    if code in (550, 551, 553, 554):
+        return 'rejected'
+    return 'unknown'
 
 
 def verify_smtp(email: str, mx_records: List[str],
@@ -149,20 +172,26 @@ def verify_smtp(email: str, mx_records: List[str],
     except net.DirectNetworkBlocked as e:
         return False, str(e), False
     domain = email.split('@')[1]
-    sender = sender or f"verify@{domain}"
+    # Null reverse-path (MAIL FROM:<>) is what bounces use and is accepted
+    # everywhere; a made-up sender at the target's own domain fails SPF and
+    # gets the probe rejected for reasons unrelated to the mailbox.
+    sender = sender or ''
     probe = 'zz' + ''.join(random.choices(string.ascii_lowercase + string.digits, k=16)) + '@' + domain
     last_err = ''
     for mx in mx_records[:3]:
         try:
-            codes, msg = _smtp_rcpt(mx, [email, probe], sender)
-            real, fake = codes[0], codes[1]
-            if real in (250, 251) and fake in (250, 251):
+            (real, msg), (fake, _fmsg) = _smtp_rcpt(mx, [email, probe], sender)
+            verdict = classify_rcpt(real, msg)
+            if verdict == 'accepted' and classify_rcpt(fake, _fmsg) == 'accepted':
                 return False, f"Server is catch-all ({mx}): accepts any address, mailbox unconfirmable", True
-            if real in (250, 251):
+            if verdict == 'accepted':
                 return True, f"Mailbox accepted by {mx} ({real})", False
-            if real in (550, 551, 553):
+            if verdict == 'policy':
+                return False, (f"Inconclusive — {mx} refused the probe itself, not the mailbox "
+                               f"({real}): {msg[:120]}"), False
+            if verdict == 'rejected':
                 return False, f"Mailbox rejected by {mx} ({real}): {msg[:120]}", False
-            if real in (450, 451, 452):
+            if verdict == 'temporary':
                 return False, f"Temporary failure / greylisting ({real}) — inconclusive", False
             return False, f"Inconclusive response ({real}): {msg[:120]}", False
         except (socket.timeout, TimeoutError, ConnectionRefusedError, OSError) as e:

@@ -1,0 +1,20 @@
+# Local SearXNG for Inspector Rabbit's search backend.
+#   ./start.sh            (creates the secret on first run, then starts it)
+# Then in Inspector Rabbit: Settings → Dorks Engine → SearXNG URL = http://127.0.0.1:8888
+services:
+  searxng:
+    image: docker.io/searxng/searxng:latest
+    container_name: inspector-rabbit-searxng
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8888:8080"        # loopback only — not exposed to the network
+    volumes:
+      - ./settings.yml:/etc/searxng/settings.yml:ro,Z
+    environment:
+      - SEARXNG_BASE_URL=http://127.0.0.1:8888/
+      - SEARXNG_SECRET=${SEARXNG_SECRET:?run ./start.sh to generate one}
+    cap_drop: [ALL]
+    cap_add: [CHOWN, SETGID, SETUID]
+    logging:
+      driver: json-file
+      options: {max-size: "1m", max-file: "1"}

@@ -31,12 +31,29 @@ HEADERS = {
     'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
 }
 
-# Responses that mean "we were blocked", not "the user does not exist"
-_BLOCK_MARKERS = (
-    'cf-browser-verification', 'challenge-platform', 'Just a moment...',
-    'Attention Required! | Cloudflare', 'captcha-delivery.com',
-    'px-captcha', 'Access Denied</title>',
+# Responses that mean "we were blocked", not "the user does not exist".
+# Interstitial markers only ever appear on a challenge page, whatever its
+# status code. Generic markers also show up in scripts on ordinary pages
+# (Cloudflare injects /cdn-cgi/challenge-platform/ widely), so they only
+# count on an error status.
+_INTERSTITIAL_MARKERS = (
+    'cf-browser-verification', '<title>Just a moment...</title>',
+    'Attention Required! | Cloudflare', 'px-captcha',
 )
+_BLOCK_MARKERS = _INTERSTITIAL_MARKERS + (
+    'challenge-platform', 'Just a moment...', 'captcha-delivery.com', 'Access Denied</title>',
+)
+
+
+def _looks_blocked(status: int, text: str, not_found_codes: list) -> bool:
+    if status in (403, 429, 503) and status not in not_found_codes:
+        return True
+    if not text:
+        return False
+    head = text[:20000]
+    if any(m in head for m in _INTERSTITIAL_MARKERS):
+        return True
+    return status >= 400 and status not in not_found_codes and any(m in head for m in _BLOCK_MARKERS)
 
 
 @dataclass
@@ -135,32 +152,36 @@ def _check_once(site_name: str, site_data: dict, username: str,
     try:
         start = time.time()
         resp = http.request(method, probe_url, headers=headers, timeout=timeout,
-                            allow_redirects=allow_redirects,
+                            allow_redirects=allow_redirects, stream=True,
                             json=payload if payload is not None else None)
-        res.response_time = round((time.time() - start) * 1000, 1)
         res.status_code = status = resp.status_code
-        text = resp.text if method != 'HEAD' else ''
+        if method == 'HEAD':
+            resp.close()
+            text = ''
+        elif hasattr(resp, 'iter_content'):
+            # Hard cap: a trickling server must not stall the whole scan
+            text = net.read_body(resp, start + timeout * 1.5)
+        else:
+            text = resp.text
+        res.response_time = round((time.time() - start) * 1000, 1)
+        codes = _as_list(site_data.get('error_code'))
+
+        # A bot wall or rate limit says nothing about the account, whichever
+        # rule the site uses. Checked first so a challenge page that lacks the
+        # site's "not found" text can never read as a hit. A status the rule
+        # itself lists as "not found" (e.g. 403) is still an answer.
+        if _looks_blocked(status, text, codes):
+            res.state = 'blocked'
+            res.error = f'Blocked / rate-limited (HTTP {status})'
+            return res
 
         if error_type == 'message':
             msgs = _as_list(site_data.get('error_msg'))
-            found = not any(m in text for m in msgs) and status < 500
-        elif error_type == 'status_code':
-            codes = _as_list(site_data.get('error_code'))
-            if codes:
-                found = status not in codes and 200 <= status < 300
-            else:
-                found = 200 <= status < 300
-        elif error_type == 'response_url':
+            found = not any(m in text for m in msgs) and 200 <= status < 400
+        elif error_type == 'status_code' and codes:
+            found = status not in codes and 200 <= status < 300
+        else:                                   # status_code / response_url / unknown
             found = 200 <= status < 300
-        else:
-            found = 200 <= status < 300
-
-        if not found and status in (403, 429, 503) or (
-                text and any(m in text[:20000] for m in _BLOCK_MARKERS) and status >= 400):
-            res.state = 'blocked'
-            res.error = f'Blocked / rate-limited (HTTP {status})'
-            res.found = False
-            return res
 
         res.found = found
         res.state = 'found' if found else 'not_found'
@@ -223,8 +244,7 @@ class UsernameWorker(QObject):
                                   self.timeout, http, True)] = name
             for fut in concurrent.futures.as_completed(futures):
                 if self._stop:
-                    for f in futures:
-                        f.cancel()
+                    ex.shutdown(wait=False, cancel_futures=True)
                     break
                 try:
                     result = fut.result()

@@ -50,7 +50,7 @@ class DorksWidget(QWidget):
         t1 = QLabel("Google Dorks Engine")
         t1.setFont(QFont("Ubuntu", 15, QFont.Weight.Bold))
         t1.setStyleSheet("color: #e6edf3; border: none; background: transparent;")
-        t2 = QLabel("60+ dork templates · Live search · DuckDuckGo / Bing / Google links")
+        t2 = QLabel("60+ dork templates · Live search · SearXNG / Brave / Google API / Bing / DuckDuckGo")
         t2.setStyleSheet("color: #8b949e; font-size: 11px; border: none; background: transparent;")
         vl.addWidget(t1)
         vl.addWidget(t2)
@@ -132,7 +132,7 @@ class DorksWidget(QWidget):
         target_row.addWidget(self.target_input, 1)
 
         self.engine_combo = QComboBox()
-        self.engine_combo.addItems(["Auto", "Bing", "DuckDuckGo"])
+        self.engine_combo.addItems(["Auto", "SearXNG", "Bing", "DuckDuckGo"])
         self.engine_combo.setFixedHeight(42)
         self.engine_combo.setFixedWidth(130)
         target_row.addWidget(self.engine_combo)
@@ -364,7 +364,8 @@ class DorksWidget(QWidget):
     def _execute_queries(self, queries: list, bulk_mode: bool = False):
         engine = self.engine_combo.currentText().lower()
 
-        self._worker = DorkWorker(queries, engine=engine, max_results=10, delay=2.0)
+        self._worker = DorkWorker(queries, engine=engine, max_results=10,
+                                  delay=float(getattr(self, '_dork_delay', 2.0)))
         self._worker.result_ready.connect(lambda r: self._on_result(r, bulk_mode))
         self._worker.progress.connect(self._on_progress)
         self._worker.finished.connect(self._on_finished)
@@ -457,3 +458,9 @@ class DorksWidget(QWidget):
         query = build_dork_query(dork, target) if target else dork
         url = get_google_url(query)
         QDesktopServices.openUrl(QUrl(url))
+
+    def apply_settings(self, settings: dict):
+        self._dork_delay = float(settings.get('dork_delay', 2.0) or 2.0)
+        idx = self.engine_combo.findText(settings.get('dork_engine', 'Auto'))
+        if idx >= 0:
+            self.engine_combo.setCurrentIndex(idx)

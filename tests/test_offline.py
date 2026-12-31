@@ -130,6 +130,62 @@ def test_message_rule_and_list():
     assert check_single_site('X', rule, 'bob', http=_Sess(_Resp(200, '<h1>bob</h1>'))).found
 
 
+def test_bot_wall_is_never_a_hit_for_message_rules():
+    from src.modules.username_checker import check_single_site
+    rule = {'url': 'https://x.test/{}', 'error_type': 'message', 'error_msg': 'No such user'}
+    # 403 / challenge pages lack the "not found" text but prove nothing
+    r = check_single_site('X', rule, 'bob', http=_Sess(_Resp(403, '<html>denied</html>')))
+    assert r.state == 'blocked' and not r.found
+    r = check_single_site('X', rule, 'bob', http=_Sess(
+        _Resp(200, '<html><title>Just a moment...</title>cf-browser-verification</html>')))
+    assert r.state == 'blocked' and not r.found
+    r = check_single_site('X', rule, 'bob', http=_Sess(_Resp(404, '<h1>bob</h1>')))
+    assert not r.found
+
+
+def test_cloudflare_script_on_real_profile_is_not_a_block():
+    from src.modules.username_checker import check_single_site
+    rule = {'url': 'https://x.test/{}', 'error_type': 'status_code'}
+    page = '<h1>bob</h1><script src="/cdn-cgi/challenge-platform/scripts/jsd/main.js"></script>'
+    r = check_single_site('X', rule, 'bob', http=_Sess(_Resp(200, page)))
+    assert r.found and r.state == 'found'
+
+
+def test_listed_not_found_code_beats_block_heuristic():
+    from src.modules.username_checker import check_single_site
+    rule = {'url': 'https://x.test/{}', 'error_type': 'status_code', 'error_code': 403}
+    r = check_single_site('X', rule, 'bob', http=_Sess(_Resp(403, 'Access Denied</title>')))
+    assert r.state == 'not_found' and not r.found
+
+
+def test_retry_after_header_is_not_honoured():
+    from src.modules import net
+    s = net.session(retries=2)
+    retry = s.get_adapter('https://x.test').max_retries
+    assert retry.respect_retry_after_header is False      # Codecademy sends Retry-After: 300
+
+
+def test_read_body_stops_at_deadline():
+    import time
+    from src.modules import net
+
+    class Trickle:
+        encoding = 'utf-8'
+        closed = False
+
+        def iter_content(self, chunk_size=1):
+            while True:                                    # a server that never finishes
+                time.sleep(0.05)
+                yield b'x'
+
+        def close(self):
+            self.closed = True
+    r = Trickle()
+    t = time.time()
+    body = net.read_body(r, time.time() + 0.3)
+    assert time.time() - t < 1.0 and body.startswith('x') and r.closed
+
+
 def test_response_url_rule_disables_redirects():
     from src.modules.username_checker import check_single_site
     rule = {'url': 'https://x.test/{}', 'error_type': 'response_url'}
@@ -286,6 +342,28 @@ def test_email_format_and_disposable():
     assert 'jeanluc.oneil@acme.com' in pats and len(pats) == len(set(pats))
 
 
+def test_smtp_policy_rejection_is_inconclusive(monkeypatch):
+    from src.modules import email_osint as eo
+    assert eo.classify_rcpt(550, '5.7.1 Service unavailable; client host blocked using Spamhaus') == 'policy'
+    assert eo.classify_rcpt(550, '5.1.1 The email account that you tried to reach does not exist') == 'rejected'
+    assert eo.classify_rcpt(451, 'greylisted') == 'temporary'
+
+    sent = {}
+
+    def fake(mx, addrs, sender):
+        sent['sender'] = sender
+        return [(550, 'SPF check failed for sender'), (550, 'SPF check failed for sender')]
+    monkeypatch.setattr(eo, '_smtp_rcpt', fake)
+    ok, msg, catch_all = eo.verify_smtp('bob@example.com', ['mx.example.com'])
+    assert not ok and not catch_all and msg.startswith('Inconclusive')
+    assert sent['sender'] == ''                    # null reverse-path, never the target's domain
+
+    monkeypatch.setattr(eo, '_smtp_rcpt', lambda *a: [(250, 'ok'), (250, 'ok')])
+    assert eo.verify_smtp('bob@example.com', ['mx'])[2] is True       # catch-all
+    monkeypatch.setattr(eo, '_smtp_rcpt', lambda *a: [(250, 'ok'), (550, '5.1.1 no such user')])
+    assert eo.verify_smtp('bob@example.com', ['mx'])[0] is True
+
+
 def test_breach_severity_from_data_classes():
     from src.modules.breach_agg import severity_from_classes
     assert severity_from_classes(['Email addresses', 'Passwords']) == 'high'
@@ -320,3 +398,90 @@ def test_dns_canaries_are_fixed_anycast():
     from src.modules.dns_leak_monitor import CANARY_HOSTS, KNOWN_TRUSTED_DNS
     assert all(isinstance(exp, set) and exp for _, exp in CANARY_HOSTS)
     assert '100.100.100.100' in KNOWN_TRUSTED_DNS
+
+
+# ── SearXNG backend ───────────────────────────────────────────────────────────
+
+class _JsonResp:
+    def __init__(self, status, data):
+        self.status_code = status
+        self._data = data
+
+    def json(self):
+        return self._data
+
+
+def test_searxng_parsing_paging_and_validation(monkeypatch):
+    from src.modules import dorks_engine as de
+    pages = {
+        1: {'results': [
+            {'url': 'https://pastebin.com/abc', 'title': 'leak', 'content': 'x', 'engines': ['google', 'bing']},
+            {'url': 'https://evil.example/filler', 'title': 'spam', 'content': '', 'engines': ['bing']},
+        ], 'unresponsive_engines': [['duckduckgo', 'CAPTCHA']]},
+        2: {'results': [{'url': 'https://pastebin.com/def', 'title': 'two', 'engines': ['brave']}]},
+        3: {'results': []},
+    }
+    calls = []
+
+    def fake_get(url, params=None, **kw):
+        calls.append((url, params))
+        return _JsonResp(200, pages[params['pageno']])
+    monkeypatch.setattr(de.requests, 'get', fake_get)
+    r = de.search_searxng('site:pastebin.com "acme"', 10, '127.0.0.1:8888/')
+    assert calls[0][0] == 'http://127.0.0.1:8888/search' and calls[0][1]['format'] == 'json'
+    assert [x['url'] for x in r.results][:3] == ['https://pastebin.com/abc', 'https://evil.example/filler',
+                                                 'https://pastebin.com/def']
+    assert r.results[0]['engines'] == ['google', 'bing'] and 'duckduckgo' in r.error
+    v = de.validate_results('site:pastebin.com "acme"', r)
+    assert all('pastebin.com' in x['url'] for x in v.results) and len(v.results) == 2
+
+
+def test_searxng_json_disabled_is_explained(monkeypatch):
+    from src.modules import dorks_engine as de
+    monkeypatch.setattr(de.requests, 'get', lambda *a, **k: _JsonResp(403, {}))
+    r = de.search_searxng('x', 5, 'http://127.0.0.1:8888')
+    assert not r.results and 'search.formats' in r.error
+    assert 'No SearXNG URL' in de.search_searxng('x', 5, '').error
+
+
+def test_own_network_bypasses_proxy_and_kill_switch():
+    import requests
+    from src.modules import net
+    for u in ('http://127.0.0.1:8888/search', 'http://localhost:8888', 'http://192.168.1.5/',
+              'http://100.101.102.103:8080', 'http://[::1]:8888/'):
+        assert net.is_own_network_url(u), u
+    for u in ('https://example.com', 'http://8.8.8.8/', 'http://searx.local/'):
+        assert not net.is_own_network_url(u), u
+    port = _free_port()
+    net.configure({'proxy_mode': 'custom', 'proxy_url': f'socks5h://127.0.0.1:{port}', 'kill_switch': True})
+    try:
+        with pytest.raises(net.ProxyUnavailable):
+            requests.get('https://example.com', timeout=2)
+        # local service: not blocked by the kill switch, not sent to the dead proxy
+        with pytest.raises(requests.exceptions.ConnectionError) as ei:
+            requests.get(f'http://127.0.0.1:{_free_port()}/', timeout=2)
+        assert not isinstance(ei.value, net.ProxyUnavailable)
+    finally:
+        net.configure({'proxy_mode': 'off'})
+
+
+def test_resolver_cache_reuses_answers(monkeypatch):
+    import socket as _s
+    from src.modules import net
+    calls = []
+
+    def fake(host, port, *a):
+        calls.append(host)
+        if host == 'bad.test':
+            raise _s.gaierror(-2, 'not found')
+        return [(_s.AF_INET, _s.SOCK_STREAM, 6, '', ('192.0.2.1', port))]
+    monkeypatch.setattr(net, '_real_getaddrinfo', fake)
+    net._gai_cache.clear()
+    assert _s.getaddrinfo('cache.test', 443)[0][4][0] == '192.0.2.1'
+    _s.getaddrinfo('cache.test', 443)
+    assert calls.count('cache.test') == 1            # second answer came from the cache
+    for _ in range(2):
+        with pytest.raises(_s.gaierror):
+            _s.getaddrinfo('bad.test', 80)
+    assert calls.count('bad.test') == 2              # failures are never cached
+    net._gai_cache.clear()

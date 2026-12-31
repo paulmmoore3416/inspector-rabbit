@@ -28,6 +28,21 @@ class _ExitCheckThread(QThread):
         self.done.emit(net.exit_ip_check())
 
 
+class _SearxCheckThread(QThread):
+    done = pyqtSignal(dict)
+
+    def __init__(self, url: str):
+        super().__init__()
+        self.url = url
+
+    def run(self):
+        from ..modules.dorks_engine import searxng_status
+        try:
+            self.done.emit(searxng_status(self.url))
+        except Exception as e:  # never let a worker exception escape into Qt
+            self.done.emit({'ok': False, 'results': 0, 'engines': [], 'error': str(e)})
+
+
 class ApiKeyField(QFrame):
     def __init__(self, label: str, placeholder: str, help_url: str = "", parent=None):
         super().__init__(parent)
@@ -307,10 +322,31 @@ class SettingsWidget(QWidget):
         engine_row.addWidget(QLabel("Default search engine:"))
         engine_row.addStretch()
         self.dork_engine = QComboBox()
-        self.dork_engine.addItems(["Auto", "Bing", "DuckDuckGo"])
+        self.dork_engine.addItems(["Auto", "SearXNG", "Bing", "DuckDuckGo"])
         self.dork_engine.setFixedWidth(140)
         engine_row.addWidget(self.dork_engine)
         dork_layout.addLayout(engine_row)
+
+        searx_lbl = QLabel("SearXNG instance (self-hosted metasearch — first choice in Auto mode):")
+        dork_layout.addWidget(searx_lbl)
+        searx_row = QHBoxLayout()
+        self.searxng_url = QLineEdit()
+        self.searxng_url.setPlaceholderText("http://127.0.0.1:8888   (start one with deploy/searxng/start.sh)")
+        self.searxng_url.setFixedHeight(34)
+        searx_row.addWidget(self.searxng_url, 1)
+        self.searxng_test_btn = QPushButton("🔎 Test")
+        self.searxng_test_btn.setFixedHeight(34)
+        self.searxng_test_btn.clicked.connect(self._test_searxng)
+        searx_row.addWidget(self.searxng_test_btn)
+        dork_layout.addLayout(searx_row)
+        self.searxng_engines = QLineEdit()
+        self.searxng_engines.setPlaceholderText("Optional: only these upstream engines, e.g. google,bing,brave,mojeek")
+        self.searxng_engines.setFixedHeight(34)
+        dork_layout.addWidget(self.searxng_engines)
+        self.searxng_status = QLabel("")
+        self.searxng_status.setWordWrap(True)
+        self.searxng_status.setStyleSheet("color: #8b949e; font-size: 11px;")
+        dork_layout.addWidget(self.searxng_status)
 
         delay_row = QHBoxLayout()
         delay_row.addWidget(QLabel("Delay between searches (sec):"))
@@ -371,7 +407,7 @@ class SettingsWidget(QWidget):
         about_html.setStyleSheet("QTextEdit { background: transparent; border: none; color: #8b949e; }")
         about_html.setHtml("""
         <div style='color:#c9d1d9;'>
-        <b style='color:#00f5ff;'>🐇 Inspector Rabbit v1.6.0</b><br>
+        <b style='color:#00f5ff;'>🐇 Inspector Rabbit v1.7.0</b><br>
         Advanced Open Source Intelligence Suite<br><br>
         <span style='color:#8b949e; font-size:11px;'>
         Inspired by: Sherlock, Maltego, SpiderFoot, Shodan, Recon-ng, Google Dorks<br>
@@ -414,6 +450,8 @@ class SettingsWidget(QWidget):
         self.brave_key.set_value(s.get('brave_api_key', ''))
         self.google_cse_key.set_value(s.get('google_cse_key', ''))
         self.google_cse_cx.set_value(s.get('google_cse_cx', ''))
+        self.searxng_url.setText(s.get('searxng_url', ''))
+        self.searxng_engines.setText(s.get('searxng_engines', ''))
         idx = self.proxy_mode.findData(s.get('proxy_mode', 'off'))
         self.proxy_mode.setCurrentIndex(max(idx, 0))
         self.proxy_url.setText(s.get('proxy_url', ''))
@@ -460,6 +498,31 @@ class SettingsWidget(QWidget):
         self.net_status.setText(txt)
         self.net_status.setStyleSheet(f"color: {col}; font-size: 12px;")
 
+    def _test_searxng(self):
+        url = self.searxng_url.text().strip()
+        if not url:
+            self.searxng_status.setText("Enter the SearXNG URL first.")
+            return
+        self.searxng_test_btn.setEnabled(False)
+        self.searxng_status.setStyleSheet("color: #8b949e; font-size: 11px;")
+        self.searxng_status.setText(f"Testing {url} …")
+        self._searx_thread = _SearxCheckThread(url)
+        self._searx_thread.done.connect(self._on_searxng_status)
+        self._searx_thread.start()
+
+    def _on_searxng_status(self, r: dict):
+        self.searxng_test_btn.setEnabled(True)
+        if r.get('ok'):
+            engines = ', '.join(r.get('engines', [])) or 'unknown'
+            txt = f"✅ SearXNG answered with {r['results']} results via: {engines}"
+            if r.get('error'):
+                txt += f"  ({r['error']})"
+            col = "#3fb950"
+        else:
+            txt, col = f"❌ {r.get('error') or 'no results returned'}", "#f85149"
+        self.searxng_status.setText(txt)
+        self.searxng_status.setStyleSheet(f"color: {col}; font-size: 11px;")
+
     def _save_settings(self):
         base = load_settings()
         base.update({
@@ -469,6 +532,8 @@ class SettingsWidget(QWidget):
             'brave_api_key': self.brave_key.get_value(),
             'google_cse_key': self.google_cse_key.get_value(),
             'google_cse_cx': self.google_cse_cx.get_value(),
+            'searxng_url': self.searxng_url.text().strip(),
+            'searxng_engines': self.searxng_engines.text().replace(' ', '').strip(','),
             'proxy_mode': self.proxy_mode.currentData(),
             'proxy_url': self.proxy_url.text().strip(),
             'kill_switch': self.kill_switch.isChecked(),

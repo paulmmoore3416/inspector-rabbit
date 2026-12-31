@@ -118,7 +118,7 @@ class Sidebar(QWidget):
         name_lbl = QLabel("Inspector Rabbit")
         name_lbl.setObjectName("logoLabel")
         name_lbl.setFont(QFont("Ubuntu", 12, QFont.Weight.Bold))
-        ver_lbl = QLabel("OSINT SUITE  ·  v1.6.0")
+        ver_lbl = QLabel("OSINT SUITE  ·  v1.7.0")
         ver_lbl.setObjectName("logoSubLabel")
         ver_lbl.setFont(QFont("Ubuntu", 8))
         text_col.addWidget(name_lbl)
@@ -514,7 +514,7 @@ class MainWindow(QMainWindow):
         <h2 style='color:#00f5ff;'>🐇 Inspector Rabbit</h2>
         <p style='color:#8b949e;'>Advanced OSINT Intelligence Suite</p>
         <br>
-        <p><b>Version:</b> 1.6.0</p>
+        <p><b>Version:</b> 1.7.0</p>
         <p><b>Modules:</b> 24 OSINT + 4 Counter-Surveillance capabilities</p>
         <p><b>Purpose:</b> Educational &amp; Authorized Security Research</p>
         <br>

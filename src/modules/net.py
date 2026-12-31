@@ -51,7 +51,7 @@ except ImportError:
     _HAVE_DNSPYTHON = False
 
 
-APP_VERSION = "1.6.0"
+APP_VERSION = "1.7.0"
 
 BROWSER_UA = (
     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
@@ -190,7 +190,33 @@ _original_request = requests.Session.request
 _patched = False
 
 
+def is_own_network_url(url: str) -> bool:
+    """
+    True for URLs on the investigator's own machine or network: loopback,
+    RFC1918/link-local, or a Tailscale address. A self-hosted service such as
+    SearXNG lives there; Tor cannot reach it, and talking to it reveals
+    nothing to a target. Only literal IPs and 'localhost' qualify, so no
+    hostname is ever resolved outside the proxy to decide this.
+    """
+    try:
+        host = (urlparse(url).hostname or '').strip('[]').lower()
+    except ValueError:
+        return False
+    if host == 'localhost':
+        return True
+    try:
+        a = ipaddress.ip_address(host)
+    except ValueError:
+        return False
+    return a.is_loopback or a.is_private or a.is_link_local or a in TAILSCALE_NET
+
+
 def _patched_request(self, method, url, **kwargs):
+    if is_own_network_url(str(url)):
+        # Own-network services bypass the proxy and the kill switch; any proxy
+        # the caller set explicitly (or via env) is dropped as well.
+        kwargs['proxies'] = {'http': None, 'https': None}
+        return _original_request(self, method, url, **kwargs)
     _check_policy()
     if proxy_active():
         p = _state['proxy_url']
@@ -212,6 +238,40 @@ def _install_patch() -> None:
 _install_patch()
 
 
+# ── Resolver cache ────────────────────────────────────────────────────────────
+# A username sweep resolves ~260 hosts, and retries / confirmation requests
+# repeat those lookups. A few sweeps a minute exceed the per-client limits of
+# local resolvers such as Pi-hole (1000 queries/min by default), which then
+# answer REFUSED for the whole machine. Successful answers are cached briefly
+# in-process. Proxied traffic is unaffected: socks5h resolves on the proxy.
+
+_real_getaddrinfo = socket.getaddrinfo
+_gai_cache: dict = {}
+_gai_lock = threading.Lock()
+_GAI_TTL = 300.0
+_GAI_MAX = 4096
+
+
+def _cached_getaddrinfo(host, port, family=0, type=0, proto=0, flags=0):
+    key = (host, port, family, type, proto, flags)
+    now = time.time()
+    with _gai_lock:
+        hit = _gai_cache.get(key)
+        if hit and now - hit[0] < _GAI_TTL:
+            return list(hit[1])
+    res = _real_getaddrinfo(host, port, family, type, proto, flags)
+    with _gai_lock:
+        if len(_gai_cache) >= _GAI_MAX:
+            for k in sorted(_gai_cache, key=lambda k: _gai_cache[k][0])[:_GAI_MAX // 4]:
+                _gai_cache.pop(k, None)
+        _gai_cache[key] = (now, tuple(res))
+    return res
+
+
+if getattr(socket.getaddrinfo, '__name__', '') != '_cached_getaddrinfo':
+    socket.getaddrinfo = _cached_getaddrinfo
+
+
 def session(json_api: bool = False, retries: int = 2) -> requests.Session:
     """A requests session with sane retries and a default User-Agent."""
     s = requests.Session()
@@ -224,11 +284,43 @@ def session(json_api: bool = False, retries: int = 2) -> requests.Session:
             status_forcelist=(502, 503, 504),
             allowed_methods=frozenset(['GET', 'HEAD', 'POST']),
             raise_on_status=False,
+            # A server's Retry-After (Codecademy sends 300s) would otherwise
+            # make urllib3 sleep that long inside one lookup and stall a scan.
+            respect_retry_after_header=False,
         )
         adapter = HTTPAdapter(max_retries=retry, pool_connections=20, pool_maxsize=40)
         s.mount('http://', adapter)
         s.mount('https://', adapter)
     return s
+
+
+def read_body(resp: requests.Response, deadline: float, max_bytes: int = 2_000_000) -> str:
+    """
+    Read a streamed response body with a hard wall-clock deadline.
+
+    requests' timeout only bounds each socket read, so a server that trickles
+    bytes (or streams forever) can hold a plain .text call open indefinitely.
+    Pass a response made with stream=True and an absolute time.time() deadline.
+    """
+    chunks, size = [], 0
+    try:
+        for chunk in resp.iter_content(chunk_size=16384):
+            if chunk:
+                chunks.append(chunk)
+                size += len(chunk)
+            if size >= max_bytes or time.time() >= deadline:
+                break
+    except (requests.exceptions.RequestException, OSError):
+        if not chunks:
+            raise
+    finally:
+        resp.close()
+    raw = b''.join(chunks)
+    enc = resp.encoding or 'utf-8'
+    try:
+        return raw.decode(enc, 'replace')
+    except LookupError:
+        return raw.decode('utf-8', 'replace')
 
 
 # ── Raw sockets ───────────────────────────────────────────────────────────────

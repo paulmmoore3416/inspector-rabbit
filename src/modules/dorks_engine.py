@@ -2,10 +2,11 @@
 Inspector Rabbit - Google Dorks Engine
 
 Execution order in Auto mode:
-  1. Brave Search API        (free key: https://brave.com/search/api/)
-  2. Google Programmable Search JSON API (free key + engine id)
-  3. Bing HTML (best effort)
-  4. DuckDuckGo HTML (best effort)
+  1. SearXNG (self-hosted metasearch, JSON API — deploy/searxng/start.sh)
+  2. Brave Search API        (free key: https://brave.com/search/api/)
+  3. Google Programmable Search JSON API (free key + engine id)
+  4. Bing HTML (best effort)
+  5. DuckDuckGo HTML (best effort)
 
 Search engines block or poison scraped queries (bot challenges, or
 unrelated filler results). Every result is therefore checked against the
@@ -284,9 +285,110 @@ def search_google_cse(query: str, max_results: int = 20, api_key: str = '', cx: 
     return result
 
 
+def normalize_searxng_url(url: str) -> str:
+    u = (url or '').strip().rstrip('/')
+    if u and '://' not in u:
+        u = 'http://' + u
+    if u.endswith('/search'):
+        u = u[:-len('/search')]
+    return u
+
+
+def search_searxng(query: str, max_results: int = 20, base_url: str = '',
+                   engines: str = '', time_range: str = '') -> DorkResult:
+    """
+    Self-hosted SearXNG metasearch (JSON API). Results agreed on by several
+    upstream engines rank first; engines that were blocked are reported.
+    """
+    base = normalize_searxng_url(base_url)
+    result = DorkResult(query=query, engine='SearXNG')
+    result.url = f"{base}/search?q={quote_plus(query)}" if base else ''
+    if not base:
+        result.error = 'No SearXNG URL configured'
+        return result
+    seen, unresponsive = set(), set()
+    try:
+        page = 1
+        while len(result.results) < max_results and page <= 5:
+            params = {'q': query, 'format': 'json', 'pageno': page, 'safesearch': 0}
+            if engines:
+                params['engines'] = engines
+            if time_range in ('day', 'week', 'month', 'year'):
+                params['time_range'] = time_range
+            r = requests.get(f"{base}/search", params=params,
+                             headers={'User-Agent': net.TOOL_UA, 'Accept': 'application/json'},
+                             timeout=25)
+            if r.status_code == 403:
+                result.error = ("SearXNG refused the JSON API (403) — add 'json' to search.formats "
+                                "in its settings.yml (deploy/searxng/settings.yml has it)")
+                break
+            if r.status_code == 429:
+                result.blocked = True
+                result.error = "SearXNG rate limiter refused the query — set server.limiter: false"
+                break
+            if r.status_code != 200:
+                result.error = f"SearXNG HTTP {r.status_code}"
+                break
+            try:
+                data = r.json()
+            except ValueError:
+                result.error = "SearXNG did not return JSON — is the URL right?"
+                break
+            for eng, _why in data.get('unresponsive_engines') or []:
+                unresponsive.add(f"{eng}")
+            items = data.get('results') or []
+            new = 0
+            for it in items:
+                url = it.get('url') or ''
+                if not url.startswith('http') or url in seen:
+                    continue
+                seen.add(url)
+                new += 1
+                engs = it.get('engines') or ([it['engine']] if it.get('engine') else [])
+                result.results.append({
+                    'title': it.get('title', ''),
+                    'url': url,
+                    'snippet': it.get('content', '') or '',
+                    'displayed_url': url,
+                    'engines': engs,
+                    'published': it.get('publishedDate') or '',
+                })
+                if len(result.results) >= max_results:
+                    break
+            if not new:
+                break
+            page += 1
+        result.total_found = len(result.results)
+        if unresponsive and not result.error:
+            result.error = f"engines unavailable this query: {', '.join(sorted(unresponsive))}"
+    except net.ProxyUnavailable as e:
+        result.error = str(e)
+    except requests.exceptions.ConnectionError:
+        result.error = f"SearXNG not reachable at {base} — is it running? (deploy/searxng/start.sh)"
+    except requests.exceptions.Timeout:
+        result.error = "SearXNG timed out"
+    except Exception as e:
+        result.error = f"SearXNG: {e}"[:200]
+    return result
+
+
+def searxng_status(base_url: str) -> Dict:
+    """Health check for the Settings page: reachable, JSON enabled, engines answering."""
+    r = search_searxng('inspector rabbit osint', 10, base_url)
+    return {
+        'ok': bool(r.results),
+        'results': len(r.results),
+        'engines': sorted({e for x in r.results for e in x.get('engines', [])}),
+        'error': r.error,
+    }
+
+
 def search_auto(query: str, max_results: int = 20) -> DorkResult:
     s = load_settings()
     chain = []
+    if s.get('searxng_url'):
+        chain.append(lambda: search_searxng(query, max_results, s['searxng_url'],
+                                            s.get('searxng_engines', '')))
     if s.get('brave_api_key'):
         chain.append(lambda: search_brave_api(query, max_results, s['brave_api_key']))
     if s.get('google_cse_key') and s.get('google_cse_cx'):
@@ -329,6 +431,10 @@ class DorkWorker(QThread):
 
     def run(self):
         direct = {'bing': search_bing, 'duckduckgo': search_duckduckgo}.get(self.engine)
+        if self.engine == 'searxng':
+            s = load_settings()
+            direct = lambda q, n: search_searxng(q, n, s.get('searxng_url', ''),  # noqa: E731
+                                                 s.get('searxng_engines', ''))
         fn = (lambda q, n: validate_results(q, direct(q, n))) if direct else search_auto
         blocked_streak = 0
         for i, query in enumerate(self.queries):

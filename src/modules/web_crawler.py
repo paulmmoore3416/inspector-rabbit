@@ -13,6 +13,12 @@ from collections import deque
 
 import requests
 from bs4 import BeautifulSoup
+try:  # XHTML/RSS served as text/html: parsing it as HTML is intended here
+    import warnings as _warnings
+    from bs4 import XMLParsedAsHTMLWarning
+    _warnings.filterwarnings('ignore', category=XMLParsedAsHTMLWarning)
+except ImportError:  # older bs4
+    pass
 from PyQt6.QtCore import QObject, pyqtSignal, QThread
 
 from . import net
@@ -158,18 +164,22 @@ def extract_page_info(url: str, depth: int = 0, timeout: int = 10) -> PageInfo:
     try:
         start = time.time()
         try:
-            resp = requests.get(url, headers=HEADERS, timeout=timeout, allow_redirects=True)
+            resp = requests.get(url, headers=HEADERS, timeout=timeout, allow_redirects=True, stream=True)
         except requests.exceptions.SSLError:
-            resp = requests.get(url, headers=HEADERS, timeout=timeout, allow_redirects=True, verify=False)
+            resp = requests.get(url, headers=HEADERS, timeout=timeout, allow_redirects=True,
+                                verify=False, stream=True)
             page.meta['_tls_warning'] = 'certificate failed verification'
-        page.response_time = round((time.time() - start) * 1000, 1)
         page.status_code = resp.status_code
 
         content_type = resp.headers.get('content-type', '')
         if 'text/html' not in content_type and 'text/plain' not in content_type:
+            resp.close()
+            page.response_time = round((time.time() - start) * 1000, 1)
             return page
 
-        soup = BeautifulSoup(resp.text, 'lxml')
+        body = net.read_body(resp, start + timeout * 2, max_bytes=5_000_000)
+        page.response_time = round((time.time() - start) * 1000, 1)
+        soup = BeautifulSoup(body, 'lxml')
 
         # Title
         title_tag = soup.find('title')
@@ -191,7 +201,7 @@ def extract_page_info(url: str, depth: int = 0, timeout: int = 10) -> PageInfo:
                 links.add(norm)
         page.links = list(links)
 
-        text = resp.text
+        text = body
         for tag in soup(['script', 'style', 'noscript', 'template']):
             tag.decompose()
         visible = soup.get_text(' ', strip=True)

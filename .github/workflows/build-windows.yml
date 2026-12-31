@@ -35,7 +35,7 @@ jobs:
       - name: Upload EXE artifact
         uses: actions/upload-artifact@v4
         with:
-          name: InspectorRabbit-Windows-v1.6.0
+          name: InspectorRabbit-Windows-v1.7.0
           path: dist\InspectorRabbit\
           retention-days: 30
 

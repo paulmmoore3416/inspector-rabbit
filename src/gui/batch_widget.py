@@ -28,6 +28,9 @@ MODULE_LABELS = {
     "email":    "Email",
     "ip":       "IP Address",
     "phone":    "Phone",
+    "cert":     "Cert Transparency",
+    "breach":   "Breach Aggregator",
+    "social":   "Social Profiles",
 }
 
 STATUS_COLORS = {
@@ -353,36 +356,49 @@ class BatchWidget(QWidget):
             return []
         return [t.strip() for t in raw.splitlines() if t.strip()]
 
-    def _result_summary(self, result: dict) -> str:
+    def _result_summary(self, result: dict, module: str = "") -> str:
         """Create a short one-line summary of a job result."""
         if not result:
             return ""
-        # Domain
-        if "reachable" in result:
+        if result.get("error"):
+            return f"error: {result['error']}"[:120]
+        if module == "domain" or "reachable" in result:
             ips = result.get("ip_addresses", [])
-            status = result.get("status_code", "?")
+            if not ips:
+                return result.get("dns_error", "does not resolve")
+            status = result.get("status_code") or "—"
             reachable = "up" if result.get("reachable") else "down"
-            return f"{reachable} | HTTP {status} | IPs: {', '.join(ips[:2])}"
-        # Email
-        if "valid_format" in result:
+            reg = result.get("registrar") or ""
+            return f"{reachable} | HTTP {status} | IPs: {', '.join(ips[:2])}" + (f" | {reg}" if reg else "")
+        if module == "email" or "valid_format" in result:
+            if not result.get("valid_format"):
+                return "invalid format"
             mx = result.get("mx_records", [])
-            valid = result.get("valid_format", False)
-            deliverable = result.get("deliverable", False)
-            return f"{'valid' if valid else 'invalid'} | {'deliverable' if deliverable else 'no MX'} | MX: {len(mx)}"
-        # IP
-        if "geo" in result:
-            geo = result.get("geo", {})
-            country = geo.get("country", "?")
-            city = geo.get("city", "")
-            isp = geo.get("isp", "")
-            return f"{country} / {city} | {isp}"
-        # Username
-        if "found_count" in result:
-            count = result.get("found_count", 0)
-            return f"Found on {count} site(s)"
-        # Phone
-        if "country" in result and "digit_count" in result:
-            return f"{result.get('country', '?')} | {result.get('digit_count', '?')} digits"
+            flags = [f for f, on in (("disposable", result.get("disposable")),
+                                     ("free", result.get("free_provider")),
+                                     ("gravatar", result.get("gravatar"))) if on]
+            return (f"{'MX ok' if result.get('deliverable_domain') else 'no MX'} ({len(mx)}) | "
+                    f"breaches: {result.get('breach_count', 0)}" + (f" | {', '.join(flags)}" if flags else ""))
+        if module == "ip" or "scope" in result:
+            geo = result.get("geo") or {}
+            if not geo:
+                return f"{result.get('scope', '?')} address" + (f" | {result['hostname']}" if result.get("hostname") else "")
+            return f"{geo.get('country') or '?'} / {geo.get('city') or '?'} | {geo.get('isp') or ''} | {geo.get('asn') or ''}"
+        if module == "username" or ("found_count" in result and "sites_checked" in result):
+            names = ", ".join(f["site"] for f in result.get("found", [])[:6])
+            return f"found on {result.get('found_count', 0)}/{result.get('sites_checked', 0)}" + (f": {names}" if names else "")
+        if module == "phone" or "e164" in result:
+            if not result.get("valid"):
+                return "invalid number" if not result.get("possible") else "possible but not valid"
+            return " | ".join(x for x in (result.get("e164"), result.get("country"), result.get("type"),
+                                          result.get("carrier")) if x)
+        if module == "cert" or "total_certs" in result:
+            return f"{result.get('total_certs', 0)} certs | {len(result.get('subdomains', []))} names"
+        if module == "breach" or "highest_severity" in result:
+            return f"{result.get('total', 0)} breach(es) | severity {result.get('highest_severity', 'low')}"
+        if module == "social" or "profiles" in result:
+            names = ", ".join(p["platform"] for p in result.get("profiles", [])[:6])
+            return f"{result.get('found', 0)} profile(s)" + (f": {names}" if names else "")
         return str(result)[:80]
 
     # ------------------------------------------------------------------
@@ -557,7 +573,7 @@ class BatchWidget(QWidget):
         if status == "error":
             result_text = job.get("error_msg", "")[:100]
         else:
-            result_text = self._result_summary(job.get("result", {}))
+            result_text = self._result_summary(job.get("result", {}), job.get("module", ""))
         self.jobs_table.setItem(row, 4, cell(result_text))
 
         # Duration
@@ -597,7 +613,7 @@ class BatchWidget(QWidget):
                 writer = csv.writer(fh)
                 writer.writerow(["#", "Target", "Module", "Status", "Result", "Error", "Started", "Completed"])
                 for idx, job in enumerate(self._jobs, 1):
-                    result_str = self._result_summary(job.get("result", {}))
+                    result_str = self._result_summary(job.get("result", {}), job.get("module", ""))
                     writer.writerow([
                         idx,
                         job.get("target", ""),
@@ -629,4 +645,4 @@ class BatchWidget(QWidget):
             self.status_log.append(f"Export failed: {exc}")
 
     def apply_settings(self, settings: dict):
-        pass
+        self._settings = dict(settings or {})

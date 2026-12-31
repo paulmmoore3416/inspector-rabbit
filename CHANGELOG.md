@@ -7,6 +7,44 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [1.7.0] — 2026-12-31
+
+Reliability, accuracy and automation release.
+
+### Added
+- **Command-line interface** (`src/cli.py`): `inspector-rabbit <command> <target>` runs username, domain, email, IP,
+  phone, cert, breach, social and web-search lookups without the GUI. Human-readable or `--json` output, `-o` to save,
+  `-f` for target files (or `-` for stdin), `--tor` / `--proxy` / `--direct` per run, live progress, clean Ctrl-C.
+- **SearXNG search backend**: a self-hosted metasearch instance is now the first engine in *Auto* mode for dorks,
+  Pastebin/Reddit paste search and dark-web paste search. JSON API with paging, per-result engine attribution, clear errors
+  when the instance has JSON disabled or rate-limits. Settings has a URL field, optional engine filter and a **Test** button.
+  `deploy/searxng/` ships a loopback-only compose file, settings and a start script (Docker or rootless Podman).
+- **Shared headless lookups** (`src/modules/lookups.py`) used by both Batch and the CLI, with live progress events.
+- Batch gained Cert Transparency, Breach Aggregator and Social Profiles modules.
+- Own-network bypass: requests to loopback, private LAN and Tailscale addresses skip the proxy and kill switch.
+- In-process DNS cache (5 min, successes only, unused when SOCKS-proxied) so large scans don't trip local resolver
+  rate limits such as Pi-hole's 1000 queries/minute.
+- 10 new offline tests (35 total).
+
+### Fixed
+- **Username scans could hang forever.** urllib3 honoured `Retry-After` headers (Codecademy sends 300 s), sleeping inside a
+  single lookup. Retry-After is no longer honoured, and response bodies are read with a hard wall-clock deadline and size
+  cap, so a trickling server cannot stall a scan. A full sweep now completes in ~30 s.
+- Username: on sites using text-based rules, a 403 or Cloudflare challenge page without the "not found" text was reported
+  as **found**. Bot walls are now detected before the rule is applied, on every rule type; Cloudflare's script on ordinary
+  profile pages is no longer mistaken for a block; a status listed as "not found" by the rule still counts as an answer.
+- Username: Stop now cancels queued checks immediately.
+- Email SMTP probe sent `MAIL FROM:<verify@target-domain>`, spoofing the target and failing SPF, and read every 5xx as
+  "mailbox does not exist". It now uses the null reverse-path, and blocklist/SPF/policy rejections are reported as
+  inconclusive instead of a false negative.
+- Batch ignored Settings entirely (thread count, timeout, API keys); the email summary always said "no MX" and the phone
+  summary printed a raw dict. Summaries are now per module.
+- Dorks page ignored the saved default engine and search delay.
+- Crawler: response bodies are bounded by a deadline; no more XML-as-HTML parser warnings.
+- Phone (CLI/Batch): impossible numbers no longer show a fabricated E.164 form.
+
+---
+
 ## [1.6.0] — 2026-11-26
 
 Accuracy and reliability release. Every module was audited against live

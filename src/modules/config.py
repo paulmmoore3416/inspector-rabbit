@@ -34,6 +34,9 @@ DEFAULT_SETTINGS = {
     'brave_api_key': '',
     'google_cse_key': '',
     'google_cse_cx': '',
+    # Self-hosted SearXNG metasearch (deploy/searxng/start.sh), e.g. http://127.0.0.1:8888
+    'searxng_url': '',
+    'searxng_engines': '',        # optional comma list to restrict upstream engines
     # Network privacy
     'proxy_mode': 'off',          # off | tor | custom
     'proxy_url': '',              # used when proxy_mode == custom (socks5h://host:port or http://host:port)
@@ -75,7 +78,7 @@ def load_settings() -> dict:
     merged = {**DEFAULT_SETTINGS, **saved}
     # Older versions stored "DuckDuckGo" as the default engine; DDG now blocks
     # scripted queries most of the time, so map it to the auto fallback chain.
-    if merged.get('dork_engine') not in ('Auto', 'DuckDuckGo', 'Bing'):
+    if merged.get('dork_engine') not in ('Auto', 'SearXNG', 'DuckDuckGo', 'Bing'):
         merged['dork_engine'] = 'Auto'
     return merged
 

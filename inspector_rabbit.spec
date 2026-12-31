@@ -1,5 +1,5 @@
 # -*- mode: python ; coding: utf-8 -*-
-# PyInstaller spec for Inspector Rabbit v1.6.0
+# PyInstaller spec for Inspector Rabbit v1.7.0
 # Build command:  pyinstaller inspector_rabbit.spec
 # Output:         dist/InspectorRabbit/InspectorRabbit.exe
 
