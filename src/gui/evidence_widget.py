@@ -1,5 +1,3 @@
-# Copyright (c) 2026 Paul Moore. All rights reserved.
-# Proprietary and confidential. Unauthorised copying, use or distribution is prohibited.
 """
 Inspector Rabbit - Evidence Capture Widget
 Capture, hash, and archive web page evidence.

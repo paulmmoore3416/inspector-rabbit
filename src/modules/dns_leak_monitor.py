@@ -1,5 +1,3 @@
-# Copyright (c) 2026 Paul Moore. All rights reserved.
-# Proprietary and confidential. Unauthorised copying, use or distribution is prohibited.
 """
 Inspector Rabbit - DNS Leak Monitor
 Counter-Surveillance Feature #4

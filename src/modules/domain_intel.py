@@ -1,5 +1,3 @@
-# Copyright (c) 2026 Paul Moore. All rights reserved.
-# Proprietary and confidential. Unauthorised copying, use or distribution is prohibited.
 """
 Inspector Rabbit - Domain Intelligence Module
 RDAP/WHOIS, DNS (incl. SPF/DMARC), SSL, HTTP headers + security audit,
@@ -546,6 +544,9 @@ def resolve_ips(domain: str) -> List[str]:
 
 def get_internetdb(ip: str) -> Dict:
     """Shodan InternetDB: free, keyless open ports / CPEs / known CVEs."""
+    from . import sources
+    if not sources.allowed('internetdb'):
+        return {'source': 'Shodan InternetDB', 'ip': ip, 'note': sources.blocked_reason('internetdb')}
     try:
         r = requests.get(f"https://internetdb.shodan.io/{ip}",
                          headers={'User-Agent': net.TOOL_UA}, timeout=12)

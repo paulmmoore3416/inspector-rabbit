@@ -1,5 +1,3 @@
-# Copyright (c) 2026 Paul Moore. All rights reserved.
-# Proprietary and confidential. Unauthorised copying, use or distribution is prohibited.
 """
 Inspector Rabbit - Dashboard Widget  v1.7.0
 Space Gray theme: clean hero, refined stat cards, per-module feature cards.
@@ -71,7 +69,7 @@ class HeroBanner(QFrame):
             ("OSINT",         _BLUE),
             ("PASSIVE RECON", _PURPLE),
             ("COUNTER-SURV",  _RED),
-            ("PRIVACY-FIRST", _GREEN),
+            ("OPEN SOURCE",   _GREEN),
         ]:
             badge = QLabel(text)
             badge.setStyleSheet(f"""

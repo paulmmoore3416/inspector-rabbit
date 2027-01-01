@@ -1,5 +1,3 @@
-# Copyright (c) 2026 Paul Moore. All rights reserved.
-# Proprietary and confidential. Unauthorised copying, use or distribution is prohibited.
 """
 Inspector Rabbit - Network layer
 
@@ -116,6 +114,8 @@ def configure(settings: dict) -> None:
         _state['allow_direct'] = (not url) or bool(settings.get('allow_direct_when_proxied'))
         _health['checked_at'] = 0.0
     _install_patch()
+    from . import sources
+    sources.configure(settings)
 
 
 def proxy_url() -> str:

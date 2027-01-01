@@ -1,5 +1,3 @@
-# Copyright (c) 2026 Paul Moore. All rights reserved.
-# Proprietary and confidential. Unauthorised copying, use or distribution is prohibited.
 """
 Inspector Rabbit - Settings store
 
@@ -36,6 +34,11 @@ DEFAULT_SETTINGS = {
     'brave_api_key': '',
     'google_cse_key': '',
     'google_cse_cx': '',
+    'ipapi_pro_key': '',          # ip-api.com Pro (commercial geolocation)
+    # Legal: skip data sources whose free terms forbid paid/commercial work
+    'commercial_use': False,
+    'verified_sources': [],       # 'unverified' sources whose terms you have checked
+    'responsible_use_ack': '',    # version of the responsible-use notice accepted
     # Self-hosted SearXNG metasearch (deploy/searxng/start.sh), e.g. http://127.0.0.1:8888
     'searxng_url': '',
     'searxng_engines': '',        # optional comma list to restrict upstream engines

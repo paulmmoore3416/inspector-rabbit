@@ -1,5 +1,3 @@
-# Copyright (c) 2026 Paul Moore. All rights reserved.
-# Proprietary and confidential. Unauthorised copying, use or distribution is prohibited.
 """Convert Sherlock data.json -> Inspector Rabbit sites.json and validate each site live.
 
 Usage: python tools/build_sites.py <project_root> <sherlock data.json> <old sites.json> <out.json>

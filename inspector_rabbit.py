@@ -1,6 +1,4 @@
 #!/usr/bin/env python3
-# Copyright (c) 2026 Paul Moore. All rights reserved.
-# Proprietary and confidential. Unauthorised copying, use or distribution is prohibited.
 """
 Inspector Rabbit - Advanced OSINT Suite
 Entry point for the desktop application
@@ -78,6 +76,21 @@ def main():
     def show_main():
         splash.stop()
         splash.finish(window)
+        from src.modules import legal
+        from src.modules.config import load_settings
+        if not legal.acknowledged(load_settings()):
+            from PyQt6.QtWidgets import QMessageBox
+            box = QMessageBox()
+            box.setWindowTitle(f"Inspector Rabbit · {legal.NOTICE_TITLE}")
+            box.setIcon(QMessageBox.Icon.Information)
+            box.setText(legal.NOTICE_TEXT)
+            agree = box.addButton("I agree", QMessageBox.ButtonRole.AcceptRole)
+            box.addButton("Quit", QMessageBox.ButtonRole.RejectRole)
+            box.exec()
+            if box.clickedButton() is not agree:
+                app.quit()
+                return
+            legal.record_ack()
         window.show()
         window.raise_()
         window.activateWindow()

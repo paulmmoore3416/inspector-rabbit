@@ -1,8 +1,7 @@
 # Third-Party Notices
 
-Inspector Rabbit is proprietary software, © 2026 Paul Moore. All rights reserved (see [LICENSE](LICENSE)).
-It uses the open-source components below. Each remains under its own licence, and nothing in the
-Inspector Rabbit licence limits the rights those licences grant.
+Inspector Rabbit is released under the MIT License, © 2026 Paul Moore (see [LICENSE](LICENSE)).
+It uses the open-source components below, each under its own licence.
 
 ## Bundled data
 
@@ -49,10 +48,8 @@ These are run as separate programs when present on the system. They are not dist
 
 ## Note on PyQt6
 
-PyQt6 is dual-licensed: GPL-3.0 or Riverbank Computing's commercial licence. Developing and using Inspector Rabbit
-privately is unaffected. **Distributing** a closed-source build to anyone else, whether sold, licensed or given away,
-requires one of the following:
-
-- a commercial PyQt licence from Riverbank Computing, or
-- porting the GUI to **PySide6** (Qt for Python, LGPL-3.0), which allows closed-source distribution when the Qt
-  libraries stay dynamically linked and replaceable.
+PyQt6 is dual-licensed: GPL-3.0 or Riverbank Computing's commercial licence. Inspector Rabbit's own code is MIT,
+which is GPL-compatible. Its source can be used, changed and shared under MIT. A packaged build that bundles PyQt6,
+such as the Windows `.exe`, is a combined work and must be distributed under the GPL's terms: offer the corresponding
+source (this repository) with it. Closed-source redistribution of a derived build would need a commercial PyQt licence,
+or a port to PySide6 (LGPL-3.0).

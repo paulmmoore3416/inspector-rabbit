@@ -1,5 +1,3 @@
-# Copyright (c) 2026 Paul Moore. All rights reserved.
-# Proprietary and confidential. Unauthorised copying, use or distribution is prohibited.
 """
 Inspector Rabbit - Main Application Window
 """
@@ -530,7 +528,7 @@ class MainWindow(QMainWindow):
         <p><b>Version:</b> 1.7.0</p>
         <p><b>Modules:</b> 26, including network scanning and Bluetooth tracker detection</p>
         <p><b>Purpose:</b> Authorized Security Research</p>
-        <p style='color:#8b949e;'>© 2026 Paul Moore. All rights reserved.<br>Proprietary software, not for redistribution.</p>
+        <p style='color:#8b949e;'>© 2026 Paul Moore · MIT License</p>
         <br>
         <p style='color:#f85149; font-size:11px;'>
         ⚠️ For educational and authorized use only.<br>

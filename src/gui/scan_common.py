@@ -1,5 +1,3 @@
-# Copyright (c) 2026 Paul Moore. All rights reserved.
-# Proprietary and confidential. Unauthorised copying, use or distribution is prohibited.
 """
 Inspector Rabbit - shared pieces for the Network Scanner and Bluetooth pages:
 a background worker around the headless lookups and a few styled widgets.

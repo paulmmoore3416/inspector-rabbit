@@ -1,5 +1,3 @@
-# Copyright (c) 2026 Paul Moore. All rights reserved.
-# Proprietary and confidential. Unauthorised copying, use or distribution is prohibited.
 """
 Offline unit tests — no network access needed.
 
@@ -605,3 +603,18 @@ def test_bluetooth_distance_estimate():
     assert bt.estimate_distance(-110) is None              # too far to say
     assert bt.estimate_distance(None) is None
     assert bt.estimate_distance(-70, tx_power=12) == bt.estimate_distance(-70)   # bogus Tx power ignored
+
+
+def test_commercial_source_policy():
+    from src.modules import sources
+    sources.configure({})
+    assert sources.allowed('ip-api') and sources.allowed('internetdb') and sources.allowed('leakcheck')
+    sources.configure({'commercial_use': True, 'verified_sources': ['leakcheck']})
+    assert not sources.allowed('ip-api')            # free endpoint is non-commercial
+    assert not sources.allowed('internetdb')
+    assert not sources.allowed('xposedornot')       # unverified until ticked
+    assert sources.allowed('leakcheck')             # ticked by the user
+    assert sources.allowed('hibp') and sources.allowed('github') and sources.allowed('not-a-source')
+    from src.modules.domain_intel import get_internetdb
+    assert 'skipped' in get_internetdb('192.0.2.1')['note']   # no request made
+    sources.configure({})

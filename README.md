@@ -10,7 +10,7 @@
 ![Python](https://img.shields.io/badge/python-3.9%2B-00f5ff?style=flat-square&labelColor=010409&logo=python&logoColor=white)
 ![PyQt6](https://img.shields.io/badge/PyQt6-6.x-7c3aed?style=flat-square&labelColor=010409)
 ![Platform](https://img.shields.io/badge/platform-Linux-3fb950?style=flat-square&labelColor=010409)
-![License](https://img.shields.io/badge/license-proprietary-ffa657?style=flat-square&labelColor=010409)
+![License](https://img.shields.io/badge/license-MIT-ffa657?style=flat-square&labelColor=010409)
 ![Education](https://img.shields.io/badge/use-educational%20%26%20authorized%20only-f85149?style=flat-square&labelColor=010409)
 
 <img src="assets/rabbit_running.gif" alt="Inspector Rabbit in action" width="400"/>
@@ -55,7 +55,8 @@ Every data source was live-tested for v1.7.0. When a source is blocked, rate-lim
 ### Option 1: .deb Package (Recommended for Ubuntu/Debian)
 
 ```bash
-# Download inspector-rabbit_1.7.0_amd64.deb from the Releases page (licensed users only)
+# Download the latest release
+wget https://github.com/paulmmoore3416/inspector-rabbit/releases/latest/download/inspector-rabbit_1.7.0_amd64.deb
 
 # Install
 sudo dpkg -i inspector-rabbit_1.7.0_amd64.deb
@@ -281,30 +282,33 @@ inspector-rabbit/
 
 ## 🔒 Legal & Ethics
 
-> **⚠️ For educational and authorized security research only.**
+> **⚠️ For lawful security research, investigations and self-protection only.**
 >
-> Inspector Rabbit is designed for:
-> - Authorized penetration testing and security assessments
-> - Security awareness education and training
-> - Research on your own infrastructure
-> - CTF (Capture The Flag) competitions
->
-> **Never use Inspector Rabbit against systems you don't own or don't have explicit written permission to test. Unauthorized use may be illegal.**
+> - Only scan networks and devices you own or have written permission to test.
+> - Only research people for a lawful purpose, and follow the privacy laws that apply to you.
+> - Never use it to stalk, harass or dox anyone, or for employment, tenant, credit or insurance screening.
+> - Respect each data source's terms. Turn on **Settings → Legal & Data Sources → Commercial use** for paid work.
+
+| Document | What it covers |
+|----------|----------------|
+| [ACCEPTABLE_USE.md](ACCEPTABLE_USE.md) | What you may and may not use Inspector Rabbit for |
+| [PRIVACY.md](PRIVACY.md) | What the app stores locally and what it sends to online services |
+| [DATA_SOURCES.md](DATA_SOURCES.md) | Every online service, its terms and whether commercial use is allowed |
+| [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) | Licences of bundled data, libraries and tools |
+| [SECURITY.md](SECURITY.md) | How to report a vulnerability |
 
 ---
 
-## 🤝 Contributions
+## 🤝 Contributing
 
-Inspector Rabbit is proprietary software. External contributions, forks and redistribution are not accepted.
+Contributions are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). Report security issues privately as described in [SECURITY.md](SECURITY.md).
 
 ---
 
 ## 📄 License
 
-**Proprietary. © 2026 Paul Moore. All rights reserved.** Inspector Rabbit may not be used, copied, modified or
-distributed without a written licence from the copyright holder; see [LICENSE](LICENSE).
-Open-source components used by the app keep their own licences; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-Versions 1.0.0 to 1.6.0 were previously released under the MIT License.
+MIT License, © 2026 Paul Moore. See [LICENSE](LICENSE).
+Third-party components keep their own licences; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ---
 

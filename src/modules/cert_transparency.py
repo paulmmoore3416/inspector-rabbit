@@ -1,5 +1,3 @@
-# Copyright (c) 2026 Paul Moore. All rights reserved.
-# Proprietary and confidential. Unauthorised copying, use or distribution is prohibited.
 """
 Inspector Rabbit - Certificate Transparency Module
 Search CT logs for a domain's certificates and discover subdomains.
@@ -72,6 +70,9 @@ def _short_issuer(issuer: str) -> str:
 
 
 def _fetch_crtsh(domain: str, deduplicate: bool) -> list:
+    from . import sources
+    if not sources.allowed('crtsh'):
+        raise RuntimeError(sources.blocked_reason('crtsh'))
     last = ''
     for attempt in range(4):
         try:
@@ -98,6 +99,9 @@ def _fetch_crtsh(domain: str, deduplicate: bool) -> list:
 
 def _fetch_certspotter(domain: str) -> list:
     """Cert Spotter issuances, normalised to crt.sh-like dicts (unauthenticated, rate-limited)."""
+    from . import sources
+    if not sources.allowed('certspotter'):
+        raise RuntimeError(sources.blocked_reason('certspotter'))
     out, after = [], None
     for _ in range(10):        # up to ~1000 issuances
         params = {'domain': domain, 'include_subdomains': 'true',
