@@ -1,6 +1,4 @@
 # -*- mode: python ; coding: utf-8 -*-
-# Copyright (c) 2026 Paul Moore. All rights reserved.
-# Proprietary and confidential. Unauthorised copying, use or distribution is prohibited.
 # PyInstaller spec for Inspector Rabbit v1.7.0
 # Build command:  pyinstaller inspector_rabbit.spec
 # Output:         dist/InspectorRabbit/InspectorRabbit.exe

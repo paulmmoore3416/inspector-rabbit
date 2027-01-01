@@ -1,5 +1,3 @@
-# Copyright (c) 2026 Paul Moore. All rights reserved.
-# Proprietary and confidential. Unauthorised copying, use or distribution is prohibited.
 """
 Inspector Rabbit - IP Intelligence Module
 Geolocation, ASN, reverse DNS, RDAP ownership/abuse contacts, DNS blacklist
@@ -102,12 +100,20 @@ def ip_scope(ip: str) -> str:
 def get_geolocation(ip: str) -> IpGeoInfo:
     """ip-api.com (free, 45 req/min), falling back to ipwho.is."""
     geo = IpGeoInfo(ip=ip)
+    from . import sources
+    from .config import load_settings
+    pro_key = load_settings().get('ipapi_pro_key', '')
+    fields = ('status,message,country,countryCode,regionName,city,lat,lon,'
+              'isp,org,as,timezone,mobile,proxy,hosting')
     try:
-        resp = requests.get(
-            f"http://ip-api.com/json/{ip}",
-            params={'fields': 'status,message,country,countryCode,regionName,city,lat,lon,'
-                              'isp,org,as,timezone,mobile,proxy,hosting'},
-            headers=HEADERS, timeout=10)
+        if pro_key:
+            resp = requests.get(f"https://pro.ip-api.com/json/{ip}", params={'fields': fields, 'key': pro_key},
+                                headers=HEADERS, timeout=10)
+        elif sources.allowed('ip-api'):
+            resp = requests.get(f"http://ip-api.com/json/{ip}", params={'fields': fields},
+                                headers=HEADERS, timeout=10)
+        else:
+            raise PermissionError(sources.blocked_reason('ip-api'))
         if resp.status_code == 200:
             data = resp.json()
             if data.get('status') == 'success':
@@ -132,6 +138,9 @@ def get_geolocation(ip: str) -> IpGeoInfo:
     except Exception as e:
         geo.error = f"ip-api.com: {e}"
 
+    if not sources.allowed('ipwho.is'):
+        geo.error = (geo.error + ' · ' if geo.error else '') + sources.blocked_reason('ipwho.is')
+        return geo
     try:
         r = requests.get(f"https://ipwho.is/{ip}", headers=HEADERS, timeout=10)
         d = r.json()

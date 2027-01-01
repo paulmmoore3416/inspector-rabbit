@@ -1,5 +1,3 @@
-# Copyright (c) 2026 Paul Moore. All rights reserved.
-# Proprietary and confidential. Unauthorised copying, use or distribution is prohibited.
 """
 Inspector Rabbit - Breach Aggregator Module
 
@@ -181,6 +179,9 @@ class BreachAggThread(QThread):
                        b.get('DataClasses'), b.get('Description'))
 
     def _check_xon_domain(self):
+        from . import sources
+        if not sources.allowed('xposedornot'):
+            return self._fail('XposedOrNot catalogue', sources.blocked_reason('xposedornot'))
         self.progress.emit("Checking XposedOrNot breach catalogue...")
         self._sources_checked.append('XposedOrNot catalogue')
         try:
@@ -201,6 +202,9 @@ class BreachAggThread(QThread):
     # ── LeakCheck ────────────────────────────────────────────────────────
 
     def _check_leakcheck(self):
+        from . import sources
+        if not sources.allowed('leakcheck'):
+            return self._fail('LeakCheck', sources.blocked_reason('leakcheck'))
         self.progress.emit("Checking LeakCheck.io (public API)...")
         self._sources_checked.append('LeakCheck')
         try:

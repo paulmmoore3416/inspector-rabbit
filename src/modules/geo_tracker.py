@@ -1,5 +1,3 @@
-# Copyright (c) 2026 Paul Moore. All rights reserved.
-# Proprietary and confidential. Unauthorised copying, use or distribution is prohibited.
 """
 Inspector Rabbit - GeoIP Tracker Module
 Resolves IPs/domains and geolocates them using ip-api.com batch API (free, no key).
@@ -79,6 +77,14 @@ class GeoTrackThread(QThread):
             return
 
         # ip-api.com allows max 100 per batch; process in chunks
+        from . import sources
+        from .config import load_settings
+        pro_key = load_settings().get('ipapi_pro_key', '')
+        batch_url = f"https://pro.ip-api.com/batch?key={pro_key}" if pro_key else BATCH_URL
+        if not pro_key and not sources.allowed('ip-api'):
+            self.progress.emit(f"  ❌ {sources.blocked_reason('ip-api')}")
+            self.done.emit(all_results)
+            return
         chunk_size = 100
         for chunk_start in range(0, len(resolved_pairs), chunk_size):
             chunk = resolved_pairs[chunk_start:chunk_start + chunk_size]
@@ -90,7 +96,7 @@ class GeoTrackThread(QThread):
             try:
                 t0 = time.monotonic()
                 resp = requests.post(
-                    BATCH_URL,
+                    batch_url,
                     json=payload,
                     headers=HEADERS,
                     timeout=15

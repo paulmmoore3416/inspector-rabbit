@@ -1,5 +1,3 @@
-# Copyright (c) 2026 Paul Moore. All rights reserved.
-# Proprietary and confidential. Unauthorised copying, use or distribution is prohibited.
 """
 Inspector Rabbit - Email OSINT Module
 Format/MX validation, disposable & free-provider detection, SMTP mailbox
@@ -209,6 +207,9 @@ def check_gravatar(email: str) -> Tuple[str, bool, Dict]:
     sha = hashlib.sha256(normalized.encode()).hexdigest()
     profile = {}
     exists = False
+    from . import sources
+    if not sources.allowed('gravatar'):
+        return sha, False, {}
     try:
         r = requests.get(f"https://www.gravatar.com/avatar/{sha}?d=404&s=80", timeout=10)
         exists = r.status_code == 200
@@ -265,6 +266,9 @@ def check_haveibeenpwned(email: str, api_key: str = "") -> Tuple[List[Dict], str
 
 def check_xposedornot(email: str) -> Tuple[List[Dict], str]:
     """XposedOrNot breach analytics (free, no key). Returns HIBP-shaped dicts."""
+    from . import sources
+    if not sources.allowed('xposedornot'):
+        return [], sources.blocked_reason('xposedornot')
     try:
         r = requests.get('https://api.xposedornot.com/v1/breach-analytics',
                          params={'email': email}, headers=HEADERS, timeout=20)

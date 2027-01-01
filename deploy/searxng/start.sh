@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Copyright (c) 2026 Paul Moore. All rights reserved.
-# Proprietary and confidential. Unauthorised copying, use or distribution is prohibited.
 # Start the local SearXNG instance used by Inspector Rabbit.
 set -euo pipefail
 cd "$(dirname "$0")"

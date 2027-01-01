@@ -1,5 +1,3 @@
-# Copyright (c) 2026 Paul Moore. All rights reserved.
-# Proprietary and confidential. Unauthorised copying, use or distribution is prohibited.
 """
 Inspector Rabbit - command-line interface
 
@@ -60,7 +58,7 @@ def build_parser() -> argparse.ArgumentParser:
         prog='inspector-rabbit',
         description='Inspector Rabbit OSINT suite. With no command the desktop app starts.',
         epilog='Run "inspector-rabbit <command> -h" for help on one command.')
-    p.add_argument('--version', action='version', version=f'Inspector Rabbit {APP_VERSION} · © 2026 Paul Moore. All rights reserved.')
+    p.add_argument('--version', action='version', version=f'Inspector Rabbit {APP_VERSION} · © 2026 Paul Moore · MIT License')
     sub = p.add_subparsers(dest='command', metavar='<command>')
     sub.add_parser('gui', help='start the desktop app (default)')
     for name in LOOKUPS:
@@ -331,6 +329,13 @@ def run(argv: Iterable[str]) -> int:
 
     settings = effective_settings(args)
     net.configure(settings)
+    from .modules import legal
+    if not legal.acknowledged(settings):
+        print(_c('1;33', legal.NOTICE_TITLE.upper()) + "\n" + legal.NOTICE_TEXT + "\n", file=sys.stderr)
+        try:
+            legal.record_ack()
+        except OSError:
+            pass
     quiet = args.json
     if not quiet:
         print(_c('2', f"network: {net.describe()}"), file=sys.stderr)

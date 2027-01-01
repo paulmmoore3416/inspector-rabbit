@@ -12,9 +12,14 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Reliability, accuracy and automation release.
 
 ### Licence
-- **Inspector Rabbit is now proprietary software, © 2026 Paul Moore. All rights reserved.** 1.7.0 and every later
-  change are closed source; see `LICENSE`. Versions 1.0.0 to 1.6.0 were released under the MIT License.
-  Third-party components are listed in `THIRD_PARTY_NOTICES.md`.
+- Still MIT. `LICENSE` is now the plain MIT text, so GitHub recognises it; the usage rules moved to
+  `ACCEPTABLE_USE.md`.
+- New legal documents: `ACCEPTABLE_USE.md`, `PRIVACY.md`, `DATA_SOURCES.md`, `THIRD_PARTY_NOTICES.md`,
+  `SECURITY.md` and `CONTRIBUTING.md` (contributions under MIT with a DCO sign-off).
+- **Commercial use mode** (Settings → Legal & Data Sources): skips services whose free terms forbid paid work
+  (ip-api.com free, Shodan InternetDB) and services whose terms aren't confirmed until you mark them checked.
+  New optional ip-api.com Pro key for commercial geolocation over HTTPS.
+- First-run responsible-use notice in the GUI (must be accepted) and the CLI (shown once).
 
 ### Added
 - **Network Scanner** page and `netscan` command: finds every device on your networks (arp-scan, then nmap, then an

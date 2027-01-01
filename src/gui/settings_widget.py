@@ -1,5 +1,3 @@
-# Copyright (c) 2026 Paul Moore. All rights reserved.
-# Proprietary and confidential. Unauthorised copying, use or distribution is prohibited.
 """
 Inspector Rabbit - Settings Widget
 API keys, preferences, and configuration
@@ -398,6 +396,55 @@ class SettingsWidget(QWidget):
 
         layout.addWidget(crawl_frame)
 
+        # ===== Legal =====
+        layout.addWidget(self._section_header("⚖️ Legal & Data Sources"))
+        legal_frame = self._card_frame()
+        legal_layout = QVBoxLayout(legal_frame)
+        legal_layout.setContentsMargins(16, 16, 16, 16)
+        legal_layout.setSpacing(10)
+        self.commercial_use = QCheckBox("Commercial use: I use Inspector Rabbit for paid or client work")
+        legal_layout.addWidget(self.commercial_use)
+        legal_hint = QLabel(
+            "Inspector Rabbit is MIT-licensed, but each online service has its own terms, and several free "
+            "endpoints are for non-commercial use only. With Commercial use on, those sources are skipped, and "
+            "so are sources whose terms haven't been confirmed, until you tick them below after checking their "
+            "terms or getting permission. Summary only, not legal advice.")
+        legal_hint.setWordWrap(True)
+        legal_hint.setStyleSheet("color: #8b949e; font-size: 11px;")
+        legal_layout.addWidget(legal_hint)
+        from ..modules import sources as _sources
+        self._source_checks = {}
+        _labels = {'yes': ('Allowed', '#3fb950'), 'key': ('Your key / plan', '#58a6ff'),
+                   'no': ('Non-commercial only', '#f85149'), 'unverified': ('Check terms', '#d29922')}
+        for key, src in _sources.SOURCES.items():
+            row = QHBoxLayout()
+            txt, col = _labels[src['commercial']]
+            name = QLabel(f"<a style='color:#c9d1d9;' href='{src['terms']}'>{src['name']}</a>"
+                          f" <span style='color:#8b949e;'>· {src['used_for']}</span>")
+            name.setOpenExternalLinks(True)
+            name.setToolTip(src['note'])
+            row.addWidget(name, 1)
+            if src['commercial'] == 'unverified':
+                cb = QCheckBox("Terms checked, allow")
+                cb.setToolTip("Tick only after you've read this service's terms or have its permission for commercial use.")
+                self._source_checks[key] = cb
+                row.addWidget(cb)
+            tag = QLabel(txt)
+            tag.setStyleSheet(f"color: {col}; font-size: 11px; font-weight: bold;")
+            tag.setFixedWidth(130)
+            row.addWidget(tag)
+            legal_layout.addLayout(row)
+        self.ipapi_pro_key = ApiKeyField(
+            "ip-api.com Pro key (commercial geolocation over HTTPS)",
+            "Used instead of the free, non-commercial endpoint when set",
+            "https://members.ip-api.com/"
+        )
+        legal_layout.addWidget(self.ipapi_pro_key)
+        docs = QLabel("See ACCEPTABLE_USE.md, PRIVACY.md and DATA_SOURCES.md in the project for the full policy.")
+        docs.setStyleSheet("color: #8b949e; font-size: 11px;")
+        legal_layout.addWidget(docs)
+        layout.addWidget(legal_frame)
+
         # ===== About =====
         layout.addWidget(self._section_header("ℹ️ About"))
         about_frame = self._card_frame()
@@ -415,7 +462,7 @@ class SettingsWidget(QWidget):
         Inspired by: Sherlock, Maltego, SpiderFoot, Shodan, Recon-ng, Google Dorks<br>
         Built with: Python, PyQt6, requests, dnspython, phonenumbers, Pillow, pypdf<br>
         Site rules: Sherlock Project (MIT) · Disposable domains: CC0 list<br><br>
-        © 2026 Paul Moore. All rights reserved. Proprietary software.<br>
+        © 2026 Paul Moore · MIT License<br>
         ⚠️ For authorized security research only.
         </span>
         </div>
@@ -471,6 +518,11 @@ class SettingsWidget(QWidget):
         self.crawl_max_pages.setValue(s.get('max_crawl_pages', 50))
         self.crawl_max_depth.setValue(s.get('max_crawl_depth', 3))
         self.crawl_delay.setValue(s.get('crawl_delay', 0.5))
+        self.commercial_use.setChecked(bool(s.get('commercial_use', False)))
+        verified = set(s.get('verified_sources') or [])
+        for key, cb in self._source_checks.items():
+            cb.setChecked(key in verified)
+        self.ipapi_pro_key.set_value(s.get('ipapi_pro_key', ''))
 
     def _sync_proxy_ui(self):
         mode = self.proxy_mode.currentData()
@@ -541,6 +593,9 @@ class SettingsWidget(QWidget):
             'proxy_url': self.proxy_url.text().strip(),
             'kill_switch': self.kill_switch.isChecked(),
             'allow_direct_when_proxied': self.allow_direct.isChecked(),
+            'commercial_use': self.commercial_use.isChecked(),
+            'verified_sources': sorted(k for k, cb in self._source_checks.items() if cb.isChecked()),
+            'ipapi_pro_key': self.ipapi_pro_key.get_value(),
         })
         self._settings = {
             **base,

@@ -1,5 +1,3 @@
-# Copyright (c) 2026 Paul Moore. All rights reserved.
-# Proprietary and confidential. Unauthorised copying, use or distribution is prohibited.
 """
 Inspector Rabbit - Dark Web / Exposure Lookup Module  v1.7.0
 
@@ -257,6 +255,10 @@ class DarkWebThread(QThread):
 
     def _check_ahmia(self, query: str) -> int:
         self.progress.emit("🔎 Ahmia.fi — searching Tor index…")
+        from . import sources
+        if not sources.allowed('ahmia'):
+            self.progress.emit(f"  ⚠️  {sources.blocked_reason('ahmia')}")
+            return -1
         if not _BS4:
             self.progress.emit("  ⚠️  beautifulsoup4 not installed")
             return -1

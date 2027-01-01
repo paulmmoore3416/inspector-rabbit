@@ -1,4 +1,4 @@
-Inspector Rabbit is proprietary software, (c) 2026 Paul Moore. All rights reserved.
+Inspector Rabbit is released under the MIT License, (c) 2026 Paul Moore.
 It bundles the third-party data below, which remains under its own licences.
 See THIRD_PARTY_NOTICES.md for the libraries the app uses.
 
