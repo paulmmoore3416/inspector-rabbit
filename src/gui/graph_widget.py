@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Paul Moore. All rights reserved.
+# Proprietary and confidential. Unauthorised copying, use or distribution is prohibited.
 """
 Inspector Rabbit - Network Graph Widget
 Interactive force-directed graph visualization (Maltego-style)
@@ -164,7 +166,7 @@ class NodeItem(QGraphicsItem):
         menu.setStyleSheet("""
             QMenu { background: #1f2937; border: 1px solid #30363d; border-radius: 8px; padding: 4px; }
             QMenu::item { padding: 8px 20px; color: #c9d1d9; border-radius: 4px; }
-            QMenu::item:selected { background: #1f6feb22; color: #00f5ff; }
+            QMenu::item:selected { background: #221f6feb; color: #00f5ff; }
         """)
         copy_lbl = menu.addAction(f"📋 Copy: {self.node.label[:30]}")
         open_url = menu.addAction("🌐 Open URL")
@@ -490,7 +492,7 @@ class GraphWidget(QWidget):
                     background: #161b22; border: 1px solid #21262d;
                     border-radius: 8px; font-size: 14px; color: #c9d1d9;
                 }
-                QPushButton:hover { background: #21262d; border-color: #00f5ff44; }
+                QPushButton:hover { background: #21262d; border-color: #4400f5ff; }
             """)
             btn.clicked.connect(handler)
             bl.addWidget(btn)
@@ -502,7 +504,7 @@ class GraphWidget(QWidget):
                 background: #161b22; border: 1px solid #21262d;
                 border-radius: 8px; padding: 0 12px; color: #c9d1d9; font-size: 12px;
             }
-            QPushButton:hover { background: #21262d; border-color: #00f5ff44; }
+            QPushButton:hover { background: #21262d; border-color: #4400f5ff; }
         """)
         export_btn.clicked.connect(self._export_image)
         bl.addWidget(export_btn)
@@ -550,7 +552,7 @@ class GraphWidget(QWidget):
         _lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
         _lbl.setStyleSheet("""
             QLabel {
-                color: #21262d;
+                color: #6e7681;
                 font-size: 14px;
                 border: none;
                 background: transparent;
@@ -586,7 +588,7 @@ class GraphWidget(QWidget):
             "Run OSINT modules and click\n'Send to Graph' to visualize\nrelationships here."
         )
         _lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        _lbl.setStyleSheet("color: #21262d; font-size: 14px; border: none; background: transparent;")
+        _lbl.setStyleSheet("color: #6e7681; font-size: 14px; border: none; background: transparent;")
         _lbl.setFont(QFont("Ubuntu", 13))
         self._empty_label = self.scene.addWidget(_lbl)
         self._empty_label.setPos(-150, -80)

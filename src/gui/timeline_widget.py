@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Paul Moore. All rights reserved.
+# Proprietary and confidential. Unauthorised copying, use or distribution is prohibited.
 """
 Inspector Rabbit - OSINT Investigation Timeline
 Chronological log of all findings and investigation events
@@ -18,7 +20,8 @@ from PyQt6.QtGui import QFont, QColor
 from .components import apply_page_header_style
 
 
-TIMELINE_FILE = os.path.expanduser("~/.inspector_rabbit_timeline.json")
+from ..modules.config import data_path
+TIMELINE_FILE = data_path(".inspector_rabbit_timeline.json")
 
 EVENT_TYPES = {
     'username': ('👤', '#a78bfa'),
@@ -128,7 +131,7 @@ class TimelineWidget(QWidget):
         fb_lay.addWidget(self.search_input, 1)
 
         self.count_label = QLabel("0 events")
-        self.count_label.setStyleSheet("color: #484f58; font-size: 11px;")
+        self.count_label.setStyleSheet("color: #8b949e; font-size: 11px;")
         fb_lay.addWidget(self.count_label)
 
         layout.addWidget(filter_bar)

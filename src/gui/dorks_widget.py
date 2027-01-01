@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Paul Moore. All rights reserved.
+# Proprietary and confidential. Unauthorised copying, use or distribution is prohibited.
 """
 Inspector Rabbit - Google Dorks Widget
 """
@@ -50,7 +52,7 @@ class DorksWidget(QWidget):
         t1 = QLabel("Google Dorks Engine")
         t1.setFont(QFont("Ubuntu", 15, QFont.Weight.Bold))
         t1.setStyleSheet("color: #e6edf3; border: none; background: transparent;")
-        t2 = QLabel("60+ dork templates · Live search · DuckDuckGo / Bing / Google links")
+        t2 = QLabel("60+ dork templates · Live search · SearXNG / Brave / Google API / Bing / DuckDuckGo")
         t2.setStyleSheet("color: #8b949e; font-size: 11px; border: none; background: transparent;")
         vl.addWidget(t1)
         vl.addWidget(t2)
@@ -86,7 +88,7 @@ class DorksWidget(QWidget):
         hdr_layout = QHBoxLayout(hdr)
         hdr_layout.setContentsMargins(16, 8, 16, 8)
         lbl = QLabel("DORK LIBRARY")
-        lbl.setStyleSheet("color: #484f58; font-size: 10px; font-weight: 700; letter-spacing: 2px;")
+        lbl.setStyleSheet("color: #8b949e; font-size: 10px; font-weight: 700; letter-spacing: 2px;")
         hdr_layout.addWidget(lbl)
         hdr_layout.addStretch()
         layout.addWidget(hdr)
@@ -132,7 +134,7 @@ class DorksWidget(QWidget):
         target_row.addWidget(self.target_input, 1)
 
         self.engine_combo = QComboBox()
-        self.engine_combo.addItems(["DuckDuckGo", "Bing"])
+        self.engine_combo.addItems(["Auto", "SearXNG", "Bing", "DuckDuckGo"])
         self.engine_combo.setFixedHeight(42)
         self.engine_combo.setFixedWidth(130)
         target_row.addWidget(self.engine_combo)
@@ -322,7 +324,7 @@ class DorksWidget(QWidget):
         self.template_name_lbl.setText(
             f"<b style='color:#00f5ff;'>{data['name']}</b> — "
             f"<span style='color:#8b949e;'>{data.get('description', '')}</span>  "
-            f"<span style='color:#484f58;'>{data['template']}</span>"
+            f"<span style='color:#8b949e;'>{data['template']}</span>"
         )
         # Pre-fill custom dork
         self.custom_dork.setText(data['template'])
@@ -364,7 +366,8 @@ class DorksWidget(QWidget):
     def _execute_queries(self, queries: list, bulk_mode: bool = False):
         engine = self.engine_combo.currentText().lower()
 
-        self._worker = DorkWorker(queries, engine=engine, max_results=10, delay=2.0)
+        self._worker = DorkWorker(queries, engine=engine, max_results=10,
+                                  delay=float(getattr(self, '_dork_delay', 2.0)))
         self._worker.result_ready.connect(lambda r: self._on_result(r, bulk_mode))
         self._worker.progress.connect(self._on_progress)
         self._worker.finished.connect(self._on_finished)
@@ -387,6 +390,10 @@ class DorksWidget(QWidget):
         self.google_links.setHtml(google_html)
 
     def _on_result(self, result, bulk_mode=False):
+        if result.error:
+            self.status_log.append(f"  ⚠️  {result.engine}: {result.error}")
+        elif not result.results:
+            self.status_log.append(f"  ∅ {result.engine}: no results for '{result.query[:60]}'")
         for item in result.results:
             row = self.results_table.rowCount()
             self.results_table.insertRow(row)
@@ -453,3 +460,9 @@ class DorksWidget(QWidget):
         query = build_dork_query(dork, target) if target else dork
         url = get_google_url(query)
         QDesktopServices.openUrl(QUrl(url))
+
+    def apply_settings(self, settings: dict):
+        self._dork_delay = float(settings.get('dork_delay', 2.0) or 2.0)
+        idx = self.engine_combo.findText(settings.get('dork_engine', 'Auto'))
+        if idx >= 0:
+            self.engine_combo.setCurrentIndex(idx)

@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Paul Moore. All rights reserved.
+# Proprietary and confidential. Unauthorised copying, use or distribution is prohibited.
 """
 Inspector Rabbit - Phone OSINT Widget
 """
@@ -179,7 +181,7 @@ class PhoneWidget(QWidget):
 
     def _lbl(self, text, lay):
         l = QLabel(text)
-        l.setStyleSheet("color: #484f58; font-size: 10px; font-weight: 700; letter-spacing: 1px;")
+        l.setStyleSheet("color: #8b949e; font-size: 10px; font-weight: 700; letter-spacing: 1px;")
         lay.addWidget(l)
 
     def _sep(self):
@@ -201,10 +203,11 @@ class PhoneWidget(QWidget):
         self.variants_table.setRowCount(0)
         self.links_table.setRowCount(0)
 
-        thread = PhoneOsintThread(phone, region)
+        # Keep a reference: a QThread garbage-collected while running aborts the app
+        self._thread = thread = PhoneOsintThread(phone, region)
         thread.progress.connect(lambda m: self.log.append(f"  ↳ {m}"))
         thread.result_ready.connect(self._on_result)
-        thread.error.connect(lambda e: self.log.append(f"❌ {e}"))
+        thread.error.connect(lambda e: (self.log.append(f"❌ {e}"), self.analyze_btn.setEnabled(True)))
         thread.start()
         self.analyze_btn.setEnabled(False)
         self.status_message.emit(f"Analyzing phone {phone}...")
@@ -235,8 +238,8 @@ class PhoneWidget(QWidget):
         html = f"""
         <div style='padding:20px; color:#c9d1d9;'>
         <div style='margin-bottom:16px;'>{valid_badge}
-        <span style='background:{type_color}22; color:{type_color}; padding:3px 12px;
-              border-radius:10px; font-size:12px; margin-left:8px; border:1px solid {type_color}44;'
+        <span style='background:#22{type_color[1:]}; color:{type_color}; padding:3px 12px;
+              border-radius:10px; font-size:12px; margin-left:8px; border:1px solid #44{type_color[1:]};'
         >{num_type}</span></div>
 
         <div style='font-size:28px; font-weight:bold; color:#00f5ff; margin-bottom:20px;'>

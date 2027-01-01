@@ -6,11 +6,11 @@
 
 ### Advanced Open Source Intelligence Suite
 
-![Version](https://img.shields.io/badge/version-1.0.0-00f5ff?style=flat-square&labelColor=010409)
+![Version](https://img.shields.io/badge/version-1.7.0-00f5ff?style=flat-square&labelColor=010409)
 ![Python](https://img.shields.io/badge/python-3.9%2B-00f5ff?style=flat-square&labelColor=010409&logo=python&logoColor=white)
 ![PyQt6](https://img.shields.io/badge/PyQt6-6.x-7c3aed?style=flat-square&labelColor=010409)
 ![Platform](https://img.shields.io/badge/platform-Linux-3fb950?style=flat-square&labelColor=010409)
-![License](https://img.shields.io/badge/license-MIT-ffa657?style=flat-square&labelColor=010409)
+![License](https://img.shields.io/badge/license-proprietary-ffa657?style=flat-square&labelColor=010409)
 ![Education](https://img.shields.io/badge/use-educational%20%26%20authorized%20only-f85149?style=flat-square&labelColor=010409)
 
 <img src="assets/rabbit_running.gif" alt="Inspector Rabbit in action" width="400"/>
@@ -23,24 +23,30 @@
 
 ## ✨ Features
 
-Inspector Rabbit packs **14 OSINT modules** into a single elegant dark-themed desktop application:
+Inspector Rabbit packs **26 OSINT, network and counter-surveillance modules** into one dark-themed desktop app.
+Every data source was live-tested for v1.7.0. When a source is blocked, rate-limited or needs a key, the app says so instead of guessing.
 
-| Module | Description |
-|--------|-------------|
-| 👤 **Username Hunt** | Search 100+ social platforms simultaneously (Sherlock-style) |
-| 🌐 **Domain Intelligence** | WHOIS · DNS · SSL · headers · tech fingerprinting · subdomain enumeration |
-| ✉️ **Email OSINT** | Validation · SMTP verify · Gravatar · HIBP breach check · pattern generation |
-| 🔍 **Google Dorks** | 60+ dork templates · DuckDuckGo/Bing execution · category browsing |
-| 🖥️ **IP Intelligence** | Geolocation · reverse DNS · blacklist/RBL check · port scan · Shodan · RDAP |
-| 📞 **Phone OSINT** | Validation · carrier · country · formats · direct search links |
-| 🔐 **Certificate Transparency** | crt.sh CT log search · subdomain discovery via SSL certs · issuer timeline |
-| 📄 **Metadata Extractor** | EXIF from images · GPS coordinates · PDF/DOCX author data |
-| 📋 **Paste & Leak Scanner** | GitHub · HackerNews · Reddit · Pastebin — exposed credential search |
-| 🕷️ **Web Crawler** | Recursive site spidering · email/phone/social link extraction |
-| 🕸️ **Network Graph** | Maltego-style force-directed graph visualization · drag · zoom · export |
-| 📅 **Investigation Timeline** | Chronological event log · auto-captures all findings · manual notes |
-| 📊 **Report Export** | HTML · JSON · PDF export of all findings |
-| ⚙️ **Settings** | API key management (Shodan, HIBP) · scan parameters |
+| Module | What it really does |
+|--------|---------------------|
+| 👤 **Username Hunt** | 260+ sites with Sherlock-derived rules, each **live-validated** (real account found, random names not found). Hits are re-confirmed before they're reported |
+| 🌐 **Domain Intelligence** | RDAP/WHOIS · DNS + SPF/DMARC · TLS trust & expiry · security headers · tech fingerprint · wildcard-aware subdomains · Shodan/InternetDB |
+| ✉️ **Email OSINT** | RFC validation · MX/null-MX · 10k-entry disposable list · SMTP probe with catch-all detection · Gravatar profile · XposedOrNot + HIBP breaches |
+| 🔍 **Google Dorks** | 60+ templates · self-hosted **SearXNG** metasearch first, then Brave/Google APIs or Bing/DDG · off-target results discarded |
+| 🖥️ **IP Intelligence** | Geo (ip-api/ipwho.is) · RDAP owner & abuse contacts (all RIRs) · DNSBLs (refusals ≠ listings) · TCP ports · Shodan/InternetDB · IPv6 |
+| 📞 **Phone OSINT** | libphonenumber validation · carrier · region · type · timezones · lookup links |
+| 🔐 **Certificate Transparency** | crt.sh with retries → Cert Spotter fallback · in-scope subdomains · issuers · expiry |
+| 📄 **Metadata Extractor** | EXIF/GPS (JPEG/PNG/WebP/TIFF/HEIC) · PDF info + XMP · DOCX/XLSX/PPTX authors · file hashes |
+| 📋 **Paste & Leak Scanner** | GitHub code/repos/commits · HackerNews · Pastebin & Reddit via dork engine |
+| 💀 **Breach Aggregator** | HIBP · XposedOrNot · LeakCheck. Severity comes from the data exposed |
+| 👥 **Social Profiles** | Real profile data from 13 public APIs. Login-walled sites are marked *unverified* |
+| 🌑 **Dark Web** | Ahmia Tor index · Intelligence X · paste sites · GitHub code leaks · URLScan |
+| 🕷️ **Web Crawler** | robots-aware spider · validated emails/phones · social links |
+| 🗺️ **GeoIP Map** · 🔬 **Evidence Capture** · 🔌 **Net Diagnostics** · 📦 **Batch** · 📂 **Cases** · 🕸️ **Graph** · 📅 **Timeline** | Investigation workflow, SHA-256 evidence manifests, bulk processing |
+| 📡 **Network Scanner** | Every device on your LAN (arp-scan → nmap → TCP fallback) · vendor from MAC · rDNS/mDNS names · services & versions · OS guess · risky-service flags · **new-device alerts** vs. a saved baseline · Tailscale peers |
+| 📶 **Bluetooth & Trackers** | Nearby BLE + classic devices · maker, type, signal & rough distance · detects **AirTag / Find My, Samsung SmartTag, Tile, Chipolo, Google Find Hub** and DULT tags · **Watch mode** flags a tracker that keeps following you |
+| 🛡️ **Counter-Surveillance** | Connection guard · scan detector · traffic monitor · DNS leak/hijack monitor (Tailscale-aware) |
+| 🧅 **Network Privacy** | Tor / SOCKS / HTTP proxy for every lookup · **kill switch** · DNS-over-HTTPS when proxied |
+| ⌨️ **Command line** | Every core lookup headless: `inspector-rabbit domain example.com --json` · batch files · Tor per run |
 
 ---
 
@@ -49,11 +55,10 @@ Inspector Rabbit packs **14 OSINT modules** into a single elegant dark-themed de
 ### Option 1: .deb Package (Recommended for Ubuntu/Debian)
 
 ```bash
-# Download the latest release
-wget https://github.com/paulmmoore3416/inspector-rabbit/releases/latest/download/inspector-rabbit_1.0.0_amd64.deb
+# Download inspector-rabbit_1.7.0_amd64.deb from the Releases page (licensed users only)
 
 # Install
-sudo dpkg -i inspector-rabbit_1.0.0_amd64.deb
+sudo dpkg -i inspector-rabbit_1.7.0_amd64.deb
 
 # Launch
 inspector-rabbit
@@ -73,7 +78,17 @@ pip3 install -r requirements.txt
 python3 inspector_rabbit.py
 ```
 
-### Option 3: Build .deb Locally
+### Option 3: Hardened Container (rootless Podman + built-in Tor)
+
+```bash
+sudo apt install podman
+./run-container.sh
+```
+
+Read-only filesystem, no capabilities, no access to your home directory, and Tor plus the kill switch on by default.
+See [`docs/SECURITY.md`](docs/SECURITY.md).
+
+### Option 4: Build .deb Locally
 
 ```bash
 git clone https://github.com/paulmmoore3416/inspector-rabbit.git
@@ -84,30 +99,70 @@ chmod +x build_deb.sh
 
 ---
 
+## ⌨️ Command Line
+
+Run lookups without the desktop app, over SSH or from scripts. With no arguments the GUI starts as before.
+
+```bash
+inspector-rabbit username torvalds                 # 260+ sites, live progress
+inspector-rabbit domain example.com --json         # machine-readable output
+inspector-rabbit ip 8.8.8.8 1.1.1.1 -o ips.json    # several targets, save all results
+inspector-rabbit email -f addresses.txt --tor      # targets from a file, via Tor + kill switch
+inspector-rabbit breach acme.com --type domain
+inspector-rabbit search 'site:pastebin.com "acme.com"'
+inspector-rabbit netscan --ports standard        # devices + services on every local network
+inspector-rabbit netscan 192.168.1.0/24 --json
+inspector-rabbit bluetooth --watch 2               # scan every 2 min, alert on trackers following you
+inspector-rabbit -h                                # all commands: username domain email ip phone cert breach social search netscan bluetooth
+```
+
+`--tor`, `--proxy URL` and `--direct` override the GUI's network setting for one run. Exit codes: `0` ok, `1` every target failed,
+`2` bad usage, `3` kill switch blocked the run, `130` interrupted.
+
+---
+
+## 🔎 SearXNG Search Backend
+
+Scraping Bing and DuckDuckGo gets CAPTCHAs fast. A private [SearXNG](https://github.com/searxng/searxng) instance
+(open source, AGPL-3.0) queries many engines at once through a JSON API, so dorks, paste-site and dark-web searches
+keep working with no API keys or quotas.
+
+```bash
+deploy/searxng/start.sh     # Docker or rootless Podman; binds to 127.0.0.1:8888 only, generates its own secret
+```
+
+Then **Settings → Dorks Engine → SearXNG URL** = `http://127.0.0.1:8888` → **Test**. In *Auto* mode SearXNG is tried first.
+Requests to your own machine, LAN or Tailscale addresses bypass the Tor/proxy routing (Tor cannot reach them, and they expose nothing).
+To send SearXNG's own searches through Tor, uncomment `outgoing.proxies` in `deploy/searxng/settings.yml`.
+
+---
+
+## 📡 Network & Bluetooth Scanning
+
+Both scanners work without root. For the fastest and most complete results, give the scanners raw-socket access once:
+
+```bash
+sudo setcap cap_net_raw,cap_net_admin+eip /usr/bin/nmap     # SYN + OS detection
+sudo setcap cap_net_raw+ep /usr/bin/arp-scan                 # layer-2 sweep (some distros already do this)
+```
+
+Without them the network scanner falls back to nmap connect scans or a plain TCP sweep, and the page shows what is missing.
+Bluetooth uses BlueZ through D-Bus (`bleak`) and needs only a powered-on adapter.
+
+- The first scan of a network is saved as its **baseline** (in `~/.local/share/inspector-rabbit/`, owner-only). Later scans flag any device that wasn't there before.
+- **Tracker alerts**: a tracker seen in 3+ scans over 10+ minutes, or on more than one network, is reported as possibly travelling with you. Apple Find My devices that are *near their owner* are listed but never alerted on.
+- Public targets are refused unless you tick *Allow public targets*, and always while a proxy or Tor is active, because nmap can't be routed through Tor. **Only scan networks and devices you own or are authorised to test.**
+
+---
+
 ## 📋 Requirements
 
 - **OS**: Ubuntu 22.04+ / Debian 11+ (or any modern Linux)
 - **Python**: 3.9+
+- **Optional tools**: `nmap`, `arp-scan`, `avahi` (mDNS names), BlueZ (Bluetooth)
 - **Dependencies**: See [`requirements.txt`](requirements.txt)
 
-```
-PyQt6 >= 6.4.0
-requests >= 2.28.0
-aiohttp >= 3.8.0
-python-whois >= 0.8.0
-dnspython >= 2.3.0
-shodan >= 1.28.0
-beautifulsoup4 >= 4.11.0
-lxml >= 4.9.0
-reportlab >= 3.6.0
-Pillow >= 9.4.0
-networkx >= 3.0
-matplotlib >= 3.6.0
-cryptography >= 39.0.0
-pyOpenSSL >= 23.0.0
-phonenumbers >= 8.13.0
-pypdf >= 3.0.0
-```
+Install with `pip3 install -r requirements.txt`. Key packages: PyQt6, requests + PySocks, dnspython, python-whois, phonenumbers, Pillow, pypdf, cryptography, beautifulsoup4/lxml, reportlab, matplotlib, psutil.
 
 ---
 
@@ -117,10 +172,27 @@ Some modules work better with API keys (all optional — app functions without t
 
 | Service | Module | Get Key |
 |---------|--------|---------|
-| **Shodan** | IP Intel, Domain | [account.shodan.io](https://account.shodan.io) |
-| **HaveIBeenPwned** | Email OSINT | [haveibeenpwned.com/API/Key](https://haveibeenpwned.com/API/Key) |
+| **Shodan** | IP Intel, Domain (free InternetDB used without a key) | [account.shodan.io](https://account.shodan.io) |
+| **HaveIBeenPwned** | Email, Breach (XposedOrNot used without a key) | [haveibeenpwned.com/API/Key](https://haveibeenpwned.com/API/Key) |
+| **GitHub token** | Paste scanner and Dark Web code search | [github.com/settings/tokens](https://github.com/settings/personal-access-tokens) |
+| **Intelligence X** | Dark Web | [intelx.io](https://intelx.io/account?tab=developer) |
+| **SearXNG** (self-hosted, no key) | Dorks, paste-site & dark-web search | [`deploy/searxng/`](deploy/searxng/) |
+| **Brave Search / Google PSE** | Dorks, paste-site search | [brave.com/search/api](https://brave.com/search/api/) · [Google PSE](https://developers.google.com/custom-search/v1/introduction) |
+| **URLScan.io** | Dark Web (higher limits) | [urlscan.io](https://urlscan.io/user/profile/) |
 
-Configure in **Settings** (⚙️ sidebar) — keys stored locally in `~/.inspector_rabbit_settings.json`.
+Configure keys in **Settings** (⚙️ sidebar). They're stored locally in `~/.inspector_rabbit_settings.json` with owner-only (`0600`) permissions and are never committed.
+
+## 🧅 Privacy & OPSEC
+
+Without a proxy, every lookup reveals your real IP to the target. Set **Settings → Network Privacy → Tor + Kill switch** and press **Test connection**.
+[`docs/SECURITY.md`](docs/SECURITY.md) covers Tor, Tailscale exit nodes, the hardened container and VM setups.
+
+## 🧪 Tests
+
+```bash
+QT_QPA_PLATFORM=offscreen python -m pytest -q tests/test_offline.py   # offline unit tests
+QT_QPA_PLATFORM=offscreen python tests/gui_smoke.py                    # live end-to-end run of every page
+```
 
 ---
 
@@ -147,7 +219,8 @@ Configure in **Settings** (⚙️ sidebar) — keys stored locally in `~/.inspec
 
 ```
 inspector-rabbit/
-├── inspector_rabbit.py          # Entry point + animated splash
+├── inspector_rabbit.py          # Entry point: GUI, or CLI when given a command
+├── deploy/searxng/              # Private SearXNG instance (compose + start script)
 ├── build_deb.sh                 # .deb package builder
 ├── requirements.txt             # Python dependencies
 ├── assets/
@@ -155,6 +228,7 @@ inspector-rabbit/
 │   ├── favicon.ico              # Windows-compatible icon
 │   └── rabbit_running.gif       # Animated mascot
 └── src/
+    ├── cli.py                   # Command-line interface
     ├── gui/                     # PyQt6 UI widgets
     │   ├── main_window.py       # Main window + sidebar
     │   ├── styles.py            # Dark cyberpunk QSS theme
@@ -173,6 +247,10 @@ inspector-rabbit/
     │   ├── timeline_widget.py
     │   └── settings_widget.py
     ├── modules/                 # OSINT backend logic
+    │   ├── lookups.py           # Headless lookups shared by Batch and the CLI
+    │   ├── net.py               # Proxy / kill switch / DoH / resolver cache
+    │   ├── net_scanner.py       # LAN discovery, service scan, new-device baseline
+    │   ├── bt_scanner.py        # Bluetooth scan + tracker detection
     │   ├── username_checker.py
     │   ├── domain_intel.py
     │   ├── email_osint.py
@@ -185,7 +263,7 @@ inspector-rabbit/
     │   ├── paste_scanner.py
     │   └── report_generator.py
     └── data/
-        ├── sites.json           # 100+ sites for username checking
+        ├── sites.json           # 260+ validated username-check rules
         └── dorks_templates.json # 60+ Google Dork templates
 ```
 
@@ -193,10 +271,10 @@ inspector-rabbit/
 
 ## ⚡ Quick Start Guide
 
-1. **Username Reconnaissance**: Enter a username → click *Hunt* → results appear in real-time across 100+ platforms
+1. **Username Reconnaissance**: Enter a username → click *Hunt* → results appear in real time across 260+ verified sites
 2. **Domain Analysis**: Enter `example.com` → DNS, WHOIS, SSL, subdomains, tech stack all collected automatically
 3. **Graph It**: Any result has a *Send to Graph* button — build relationship maps between targets
-4. **Search Pastes**: Enter an email/username → scans GitHub gists, Reddit, HackerNews, Pastebin for leaks
+4. **Search Pastes**: Enter an email/username → scans GitHub code/repos/commits, HackerNews, Pastebin and Reddit for leaks
 5. **Track Progress**: The Timeline tab auto-captures every scan you run for case management
 
 ---
@@ -215,19 +293,18 @@ inspector-rabbit/
 
 ---
 
-## 🤝 Contributing
+## 🤝 Contributions
 
-1. Fork the repository
-2. Create a feature branch: `git checkout -b feature/new-module`
-3. Commit your changes: `git commit -m 'Add new OSINT module'`
-4. Push to the branch: `git push origin feature/new-module`
-5. Open a Pull Request
+Inspector Rabbit is proprietary software. External contributions, forks and redistribution are not accepted.
 
 ---
 
 ## 📄 License
 
-MIT License — see [LICENSE](LICENSE) for details.
+**Proprietary. © 2026 Paul Moore. All rights reserved.** Inspector Rabbit may not be used, copied, modified or
+distributed without a written licence from the copyright holder; see [LICENSE](LICENSE).
+Open-source components used by the app keep their own licences; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Versions 1.0.0 to 1.6.0 were previously released under the MIT License.
 
 ---
 

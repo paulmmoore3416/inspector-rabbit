@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Paul Moore. All rights reserved.
+# Proprietary and confidential. Unauthorised copying, use or distribution is prohibited.
 """
 Inspector Rabbit - Paste & Leak Scanner Widget
 Search for exposed data across paste sites, GitHub, Reddit, and HackerNews
@@ -100,13 +102,13 @@ class PasteWidget(QWidget):
         lay.addWidget(self._sep())
         self._lbl("SOURCES", lay)
 
-        self.src_github = QCheckBox("GitHub Gists & Code")
+        self.src_github = QCheckBox("GitHub (code*, repos, commits)")
         self.src_github.setChecked(True)
         self.src_hackernews = QCheckBox("HackerNews (Algolia)")
         self.src_hackernews.setChecked(True)
-        self.src_reddit = QCheckBox("Reddit (Pushshift)")
+        self.src_reddit = QCheckBox("Reddit (via search engine)")
         self.src_reddit.setChecked(True)
-        self.src_pastebin = QCheckBox("Pastebin (psbdmp)")
+        self.src_pastebin = QCheckBox("Pastebin (via search engine)")
         self.src_pastebin.setChecked(True)
 
         for cb in [self.src_github, self.src_hackernews, self.src_reddit, self.src_pastebin]:
@@ -129,7 +131,7 @@ class PasteWidget(QWidget):
 
         # Risk summary
         self.risk_label = QLabel("Risk: —")
-        self.risk_label.setStyleSheet("color: #484f58; font-size: 12px; border: none;")
+        self.risk_label.setStyleSheet("color: #8b949e; font-size: 12px; border: none;")
         lay.addWidget(self.risk_label)
 
         copy_btn = QPushButton("📋 Copy All Results")
@@ -185,7 +187,7 @@ class PasteWidget(QWidget):
 
     def _lbl(self, text, lay):
         l = QLabel(text)
-        l.setStyleSheet("color: #484f58; font-size: 10px; font-weight: 700; letter-spacing: 1px;")
+        l.setStyleSheet("color: #8b949e; font-size: 10px; font-weight: 700; letter-spacing: 1px;")
         lay.addWidget(l)
 
     def _sep(self):
@@ -263,7 +265,7 @@ class PasteWidget(QWidget):
             self.high_table.setItem(row2, 3, url_item2)
 
         # Source-specific tabs
-        if source in ('GitHub Gists', 'GitHub Code', 'GitHub Repos'):
+        if source in ('GitHub Code', 'GitHub Repos', 'GitHub Commits'):
             row3 = self.github_table.rowCount()
             self.github_table.insertRow(row3)
             type_item = QTableWidgetItem(source.replace('GitHub ', ''))

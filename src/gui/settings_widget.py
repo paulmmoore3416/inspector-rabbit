@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Paul Moore. All rights reserved.
+# Proprietary and confidential. Unauthorised copying, use or distribution is prohibited.
 """
 Inspector Rabbit - Settings Widget
 API keys, preferences, and configuration
@@ -16,38 +18,31 @@ from PyQt6.QtGui import QFont
 from .components import apply_page_header_style
 
 
-SETTINGS_FILE = os.path.expanduser("~/.inspector_rabbit_settings.json")
-
-DEFAULT_SETTINGS = {
-    'shodan_api_key': '',
-    'hibp_api_key': '',
-    'max_threads': 20,
-    'request_timeout': 10,
-    'crawl_delay': 0.5,
-    'max_crawl_pages': 50,
-    'max_crawl_depth': 3,
-    'auto_graph': True,
-    'show_found_only': False,
-    'dork_engine': 'DuckDuckGo',
-    'dork_delay': 2.0,
-}
+from ..modules.config import SETTINGS_FILE, DEFAULT_SETTINGS, load_settings, save_settings  # noqa: F401
+from ..modules import net
+from PyQt6.QtCore import QThread
 
 
-def load_settings() -> dict:
-    try:
-        with open(SETTINGS_FILE, 'r') as f:
-            saved = json.load(f)
-            return {**DEFAULT_SETTINGS, **saved}
-    except Exception:
-        return DEFAULT_SETTINGS.copy()
+class _ExitCheckThread(QThread):
+    done = pyqtSignal(dict)
+
+    def run(self):
+        self.done.emit(net.exit_ip_check())
 
 
-def save_settings(settings: dict):
-    try:
-        with open(SETTINGS_FILE, 'w') as f:
-            json.dump(settings, f, indent=2)
-    except Exception as e:
-        pass
+class _SearxCheckThread(QThread):
+    done = pyqtSignal(dict)
+
+    def __init__(self, url: str):
+        super().__init__()
+        self.url = url
+
+    def run(self):
+        from ..modules.dorks_engine import searxng_status
+        try:
+            self.done.emit(searxng_status(self.url))
+        except Exception as e:  # never let a worker exception escape into Qt
+            self.done.emit({'ok': False, 'results': 0, 'engines': [], 'error': str(e)})
 
 
 class ApiKeyField(QFrame):
@@ -192,7 +187,98 @@ class SettingsWidget(QWidget):
         )
         api_grid_layout.addWidget(self.hibp_key)
 
+        self.github_token = ApiKeyField(
+            "GitHub Token (code search, higher rate limits)",
+            "ghp_… or github_pat_… (no scopes needed)",
+            "https://github.com/settings/personal-access-tokens"
+        )
+        api_grid_layout.addWidget(self.github_token)
+
+        self.intelx_key = ApiKeyField(
+            "Intelligence X API Key (free tier)",
+            "IntelX key for leak/darknet archive search",
+            "https://intelx.io/account?tab=developer"
+        )
+        api_grid_layout.addWidget(self.intelx_key)
+
+        self.urlscan_key = ApiKeyField(
+            "URLScan.io API Key (optional)",
+            "Raises URLScan search limits",
+            "https://urlscan.io/user/profile/"
+        )
+        api_grid_layout.addWidget(self.urlscan_key)
+
+        self.brave_key = ApiKeyField(
+            "Brave Search API Key (dork execution)",
+            "Free plan: 2,000 queries/month",
+            "https://brave.com/search/api/"
+        )
+        api_grid_layout.addWidget(self.brave_key)
+
+        self.google_cse_key = ApiKeyField(
+            "Google Programmable Search API Key",
+            "100 free queries/day",
+            "https://developers.google.com/custom-search/v1/introduction"
+        )
+        api_grid_layout.addWidget(self.google_cse_key)
+
+        self.google_cse_cx = ApiKeyField(
+            "Google Programmable Search Engine ID (cx)",
+            "Search engine ID set to 'Search the entire web'",
+            "https://programmablesearchengine.google.com/controlpanel/all"
+        )
+        api_grid_layout.addWidget(self.google_cse_cx)
+
         layout.addLayout(api_grid_layout)
+
+        # ===== Network Privacy =====
+        layout.addWidget(self._section_header("🧅 Network Privacy (Tor / Proxy)"))
+        net_frame = self._card_frame()
+        net_layout = QVBoxLayout(net_frame)
+        net_layout.setContentsMargins(16, 16, 16, 16)
+        net_layout.setSpacing(10)
+
+        mode_row = QHBoxLayout()
+        mode_row.addWidget(QLabel("Route lookups through:"))
+        mode_row.addStretch()
+        self.proxy_mode = QComboBox()
+        self.proxy_mode.addItem("Direct (no proxy)", "off")
+        self.proxy_mode.addItem("Tor service (127.0.0.1:9050)", "tor")
+        self.proxy_mode.addItem("Tor Browser (127.0.0.1:9150)", "tor-browser")
+        self.proxy_mode.addItem("Custom proxy…", "custom")
+        self.proxy_mode.setFixedWidth(260)
+        mode_row.addWidget(self.proxy_mode)
+        net_layout.addLayout(mode_row)
+
+        self.proxy_url = QLineEdit()
+        self.proxy_url.setPlaceholderText("socks5h://127.0.0.1:1080  or  http://user:pass@host:8080")
+        self.proxy_url.setFixedHeight(34)
+        net_layout.addWidget(self.proxy_url)
+
+        self.kill_switch = QCheckBox("Kill switch — block every lookup if the proxy is down (never fall back to your real IP)")
+        net_layout.addWidget(self.kill_switch)
+        self.allow_direct = QCheckBox("Allow direct traffic when proxied (ping, traceroute, SMTP checks, port-43 WHOIS)")
+        net_layout.addWidget(self.allow_direct)
+
+        hint = QLabel("When proxied, DNS goes over HTTPS through the proxy and TCP checks are tunnelled "
+                      "via SOCKS. Tailscale alone does not hide your IP unless you use an exit node.")
+        hint.setWordWrap(True)
+        hint.setStyleSheet("color: #8b949e; font-size: 11px;")
+        net_layout.addWidget(hint)
+
+        test_row = QHBoxLayout()
+        self.test_btn = QPushButton("🔎 Test connection (save first)")
+        self.test_btn.setFixedHeight(32)
+        self.test_btn.clicked.connect(self._test_connection)
+        test_row.addWidget(self.test_btn)
+        self.net_status = QLabel(net.describe())
+        self.net_status.setWordWrap(True)
+        self.net_status.setStyleSheet("color: #c9d1d9; font-size: 12px;")
+        test_row.addWidget(self.net_status, 1)
+        net_layout.addLayout(test_row)
+
+        self.proxy_mode.currentIndexChanged.connect(self._sync_proxy_ui)
+        layout.addWidget(net_frame)
 
         # ===== Username Checker =====
         layout.addWidget(self._section_header("👤 Username Checker"))
@@ -238,10 +324,31 @@ class SettingsWidget(QWidget):
         engine_row.addWidget(QLabel("Default search engine:"))
         engine_row.addStretch()
         self.dork_engine = QComboBox()
-        self.dork_engine.addItems(["DuckDuckGo", "Bing"])
+        self.dork_engine.addItems(["Auto", "SearXNG", "Bing", "DuckDuckGo"])
         self.dork_engine.setFixedWidth(140)
         engine_row.addWidget(self.dork_engine)
         dork_layout.addLayout(engine_row)
+
+        searx_lbl = QLabel("SearXNG instance (self-hosted metasearch — first choice in Auto mode):")
+        dork_layout.addWidget(searx_lbl)
+        searx_row = QHBoxLayout()
+        self.searxng_url = QLineEdit()
+        self.searxng_url.setPlaceholderText("http://127.0.0.1:8888   (start one with deploy/searxng/start.sh)")
+        self.searxng_url.setFixedHeight(34)
+        searx_row.addWidget(self.searxng_url, 1)
+        self.searxng_test_btn = QPushButton("🔎 Test")
+        self.searxng_test_btn.setFixedHeight(34)
+        self.searxng_test_btn.clicked.connect(self._test_searxng)
+        searx_row.addWidget(self.searxng_test_btn)
+        dork_layout.addLayout(searx_row)
+        self.searxng_engines = QLineEdit()
+        self.searxng_engines.setPlaceholderText("Optional: only these upstream engines, e.g. google,bing,brave,mojeek")
+        self.searxng_engines.setFixedHeight(34)
+        dork_layout.addWidget(self.searxng_engines)
+        self.searxng_status = QLabel("")
+        self.searxng_status.setWordWrap(True)
+        self.searxng_status.setStyleSheet("color: #8b949e; font-size: 11px;")
+        dork_layout.addWidget(self.searxng_status)
 
         delay_row = QHBoxLayout()
         delay_row.addWidget(QLabel("Delay between searches (sec):"))
@@ -302,12 +409,14 @@ class SettingsWidget(QWidget):
         about_html.setStyleSheet("QTextEdit { background: transparent; border: none; color: #8b949e; }")
         about_html.setHtml("""
         <div style='color:#c9d1d9;'>
-        <b style='color:#00f5ff;'>🐇 Inspector Rabbit v1.0.0</b><br>
+        <b style='color:#00f5ff;'>🐇 Inspector Rabbit v1.7.0</b><br>
         Advanced Open Source Intelligence Suite<br><br>
         <span style='color:#8b949e; font-size:11px;'>
         Inspired by: Sherlock, Maltego, SpiderFoot, Shodan, Recon-ng, Google Dorks<br>
-        Built with: Python, PyQt6, aiohttp, dnspython, python-whois<br><br>
-        ⚠️ For educational and authorized security research only.
+        Built with: Python, PyQt6, requests, dnspython, phonenumbers, Pillow, pypdf<br>
+        Site rules: Sherlock Project (MIT) · Disposable domains: CC0 list<br><br>
+        © 2026 Paul Moore. All rights reserved. Proprietary software.<br>
+        ⚠️ For authorized security research only.
         </span>
         </div>
         """)
@@ -338,10 +447,24 @@ class SettingsWidget(QWidget):
         s = self._settings
         self.shodan_key.set_value(s.get('shodan_api_key', ''))
         self.hibp_key.set_value(s.get('hibp_api_key', ''))
+        self.github_token.set_value(s.get('github_token', ''))
+        self.intelx_key.set_value(s.get('intelx_api_key', ''))
+        self.urlscan_key.set_value(s.get('urlscan_api_key', ''))
+        self.brave_key.set_value(s.get('brave_api_key', ''))
+        self.google_cse_key.set_value(s.get('google_cse_key', ''))
+        self.google_cse_cx.set_value(s.get('google_cse_cx', ''))
+        self.searxng_url.setText(s.get('searxng_url', ''))
+        self.searxng_engines.setText(s.get('searxng_engines', ''))
+        idx = self.proxy_mode.findData(s.get('proxy_mode', 'off'))
+        self.proxy_mode.setCurrentIndex(max(idx, 0))
+        self.proxy_url.setText(s.get('proxy_url', ''))
+        self.kill_switch.setChecked(bool(s.get('kill_switch', False)))
+        self.allow_direct.setChecked(bool(s.get('allow_direct_when_proxied', False)))
+        self._sync_proxy_ui()
         self.max_threads.setValue(s.get('max_threads', 20))
         self.request_timeout.setValue(s.get('request_timeout', 10))
         self.auto_graph_check.setChecked(s.get('auto_graph', True))
-        idx = self.dork_engine.findText(s.get('dork_engine', 'DuckDuckGo'))
+        idx = self.dork_engine.findText(s.get('dork_engine', 'Auto'))
         if idx >= 0:
             self.dork_engine.setCurrentIndex(idx)
         self.dork_delay.setValue(s.get('dork_delay', 2.0))
@@ -349,8 +472,78 @@ class SettingsWidget(QWidget):
         self.crawl_max_depth.setValue(s.get('max_crawl_depth', 3))
         self.crawl_delay.setValue(s.get('crawl_delay', 0.5))
 
+    def _sync_proxy_ui(self):
+        mode = self.proxy_mode.currentData()
+        self.proxy_url.setVisible(mode == 'custom')
+        proxied = mode != 'off'
+        self.kill_switch.setEnabled(proxied)
+        self.allow_direct.setEnabled(proxied)
+
+    def _test_connection(self):
+        self.test_btn.setEnabled(False)
+        self.net_status.setText(f"Testing… ({net.describe()})")
+        self._exit_thread = _ExitCheckThread()
+        self._exit_thread.done.connect(self._on_exit_check)
+        self._exit_thread.start()
+
+    def _on_exit_check(self, r: dict):
+        self.test_btn.setEnabled(True)
+        if r.get('error'):
+            self.net_status.setText(f"❌ {r['error']}")
+            self.net_status.setStyleSheet("color: #f85149; font-size: 12px;")
+            return
+        if r.get('is_tor'):
+            txt, col = f"✅ Traffic exits via Tor ({r['ip']})", "#3fb950"
+        elif net.proxy_active():
+            txt, col = f"⚠️ Proxied, exit IP {r['ip']} (not a Tor exit)", "#e3b341"
+        else:
+            txt, col = f"⚠️ Direct connection — targets see your real IP {r['ip']}", "#e3b341"
+        self.net_status.setText(txt)
+        self.net_status.setStyleSheet(f"color: {col}; font-size: 12px;")
+
+    def _test_searxng(self):
+        url = self.searxng_url.text().strip()
+        if not url:
+            self.searxng_status.setText("Enter the SearXNG URL first.")
+            return
+        self.searxng_test_btn.setEnabled(False)
+        self.searxng_status.setStyleSheet("color: #8b949e; font-size: 11px;")
+        self.searxng_status.setText(f"Testing {url} …")
+        self._searx_thread = _SearxCheckThread(url)
+        self._searx_thread.done.connect(self._on_searxng_status)
+        self._searx_thread.start()
+
+    def _on_searxng_status(self, r: dict):
+        self.searxng_test_btn.setEnabled(True)
+        if r.get('ok'):
+            engines = ', '.join(r.get('engines', [])) or 'unknown'
+            txt = f"✅ SearXNG answered with {r['results']} results via: {engines}"
+            if r.get('error'):
+                txt += f"  ({r['error']})"
+            col = "#3fb950"
+        else:
+            txt, col = f"❌ {r.get('error') or 'no results returned'}", "#f85149"
+        self.searxng_status.setText(txt)
+        self.searxng_status.setStyleSheet(f"color: {col}; font-size: 11px;")
+
     def _save_settings(self):
+        base = load_settings()
+        base.update({
+            'github_token': self.github_token.get_value(),
+            'intelx_api_key': self.intelx_key.get_value(),
+            'urlscan_api_key': self.urlscan_key.get_value(),
+            'brave_api_key': self.brave_key.get_value(),
+            'google_cse_key': self.google_cse_key.get_value(),
+            'google_cse_cx': self.google_cse_cx.get_value(),
+            'searxng_url': self.searxng_url.text().strip(),
+            'searxng_engines': self.searxng_engines.text().replace(' ', '').strip(','),
+            'proxy_mode': self.proxy_mode.currentData(),
+            'proxy_url': self.proxy_url.text().strip(),
+            'kill_switch': self.kill_switch.isChecked(),
+            'allow_direct_when_proxied': self.allow_direct.isChecked(),
+        })
         self._settings = {
+            **base,
             'shodan_api_key': self.shodan_key.get_value(),
             'hibp_api_key': self.hibp_key.get_value(),
             'max_threads': self.max_threads.value(),
@@ -362,7 +555,13 @@ class SettingsWidget(QWidget):
             'max_crawl_depth': self.crawl_max_depth.value(),
             'crawl_delay': self.crawl_delay.value(),
         }
-        save_settings(self._settings)
+        try:
+            save_settings(self._settings)
+        except OSError as exc:
+            QMessageBox.warning(self, "Settings", f"Could not save settings: {exc}")
+            return
+        net.configure(self._settings)
+        self.net_status.setText(net.describe())
         self.settings_changed.emit(self._settings)
 
         msg = QMessageBox(self)

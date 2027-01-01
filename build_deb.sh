@@ -1,11 +1,13 @@
 #!/bin/bash
+# Copyright (c) 2026 Paul Moore. All rights reserved.
+# Proprietary and confidential. Unauthorised copying, use or distribution is prohibited.
 # Inspector Rabbit - .deb Package Builder
 # Builds and optionally installs the desktop application
 
 set -e
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 APP_NAME="inspector-rabbit"
-APP_VERSION="1.3.0"
+APP_VERSION="1.7.0"
 APP_DIR="/opt/inspector-rabbit"
 DEB_DIR="${SCRIPT_DIR}/debian_pkg"
 PKG_NAME="${APP_NAME}_${APP_VERSION}_amd64"
@@ -38,15 +40,9 @@ ok "Prerequisites OK"
 
 # ===== Install Python dependencies =====
 log "Installing Python dependencies..."
-pip3 install --quiet --break-system-packages \
-    PyQt6 requests aiohttp python-whois dnspython \
-    shodan beautifulsoup4 lxml reportlab Pillow networkx \
-    matplotlib googlesearch-python cryptography pyOpenSSL \
+pip3 install --quiet --break-system-packages -r "${SCRIPT_DIR}/requirements.txt" \
     2>/dev/null || \
-pip3 install --quiet --user \
-    PyQt6 requests aiohttp python-whois dnspython \
-    shodan beautifulsoup4 lxml reportlab Pillow networkx \
-    matplotlib googlesearch-python cryptography pyOpenSSL \
+pip3 install --quiet --user -r "${SCRIPT_DIR}/requirements.txt" \
     2>/dev/null || warn "Some packages may not have installed (check manually)"
 ok "Python dependencies installed"
 
@@ -181,6 +177,11 @@ DESKTOP
 cp "${SCRIPT_DIR}/requirements.txt" \
     "${DEB_DIR}/${PKG_NAME}/opt/inspector-rabbit/requirements.txt"
 
+# ===== Copyright and licence notices =====
+mkdir -p "${DEB_DIR}/${PKG_NAME}/usr/share/doc/inspector-rabbit"
+cp "${SCRIPT_DIR}/LICENSE" "${DEB_DIR}/${PKG_NAME}/usr/share/doc/inspector-rabbit/copyright"
+cp "${SCRIPT_DIR}/THIRD_PARTY_NOTICES.md" "${DEB_DIR}/${PKG_NAME}/usr/share/doc/inspector-rabbit/"
+
 # ===== Create DEBIAN control file =====
 log "Creating DEBIAN control file..."
 INSTALLED_SIZE=$(du -sk "${DEB_DIR}/${PKG_NAME}/opt" 2>/dev/null | cut -f1 || echo "50000")
@@ -193,7 +194,7 @@ Architecture: amd64
 Installed-Size: ${INSTALLED_SIZE}
 Depends: python3 (>= 3.9), python3-pip, python3-pyqt6 | python3-qt6
 Recommends: python3-requests, python3-bs4
-Maintainer: Inspector Rabbit <inspectorrabbit@osint.local>
+Maintainer: Paul Moore <paulmmoore3416@users.noreply.github.com>
 Description: Advanced OSINT Intelligence Suite
  Inspector Rabbit is a powerful desktop OSINT tool combining features from
  Sherlock, Maltego, SpiderFoot, Shodan, Recon-ng, and Google Dorks.
@@ -217,15 +218,9 @@ set -e
 echo "🐇 Configuring Inspector Rabbit..."
 
 # Install Python dependencies
-pip3 install --quiet --break-system-packages \
-    PyQt6 requests aiohttp python-whois dnspython \
-    shodan beautifulsoup4 lxml reportlab Pillow networkx \
-    matplotlib googlesearch-python cryptography pyOpenSSL \
+pip3 install --quiet --break-system-packages -r /opt/inspector-rabbit/requirements.txt \
     2>/dev/null || \
-pip3 install --quiet --user \
-    PyQt6 requests aiohttp python-whois dnspython \
-    shodan beautifulsoup4 lxml reportlab Pillow networkx \
-    matplotlib googlesearch-python cryptography pyOpenSSL \
+pip3 install --quiet --user -r /opt/inspector-rabbit/requirements.txt \
     2>/dev/null || true
 
 # Update icon cache

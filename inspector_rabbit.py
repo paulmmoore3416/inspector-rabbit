@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Paul Moore. All rights reserved.
+# Proprietary and confidential. Unauthorised copying, use or distribution is prohibited.
 """
 Inspector Rabbit - Advanced OSINT Suite
 Entry point for the desktop application
 
 Usage:
-    python3 inspector_rabbit.py
-    or
-    inspector-rabbit  (after .deb install)
+    inspector-rabbit                       start the desktop app
+    inspector-rabbit <command> <target>    run a lookup in the terminal
+    inspector-rabbit -h                    list commands
 """
 
 import sys
@@ -30,9 +32,14 @@ def main():
     from PyQt6.QtCore import Qt, QTimer
     from PyQt6.QtGui import QColor, QPalette
 
+    # Apply network privacy settings (proxy / kill switch) before any lookup runs
+    from src.modules.config import load_settings
+    from src.modules import net
+    net.configure(load_settings())
+
     app = QApplication(sys.argv)
     app.setApplicationName("Inspector Rabbit")
-    app.setApplicationVersion("1.3.0")
+    app.setApplicationVersion("1.7.0")
     app.setOrganizationName("InspectorRabbit")
     app.setStyle("Fusion")
 
@@ -246,7 +253,7 @@ class AnimatedSplash:
         p.setFont(QFont("Ubuntu", 8))
         p.setPen(QColor(0x21, 0x26, 0x2d))
         p.drawText(QRectF(0, self.H - 20, self.W, 16), Qt.AlignmentFlag.AlignCenter,
-                   "v1.3.0  ·  Educational Use Only  ·  github.com/paulmmoore3416/inspector-rabbit")
+                   "v1.7.0  ·  Educational Use Only  ·  github.com/paulmmoore3416/inspector-rabbit")
 
         p.end()
 
@@ -267,5 +274,14 @@ class AnimatedSplash:
         self._splash.setPixmap(pix)
 
 
-if __name__ == "__main__":
+def entry():
+    if len(sys.argv) > 1:
+        from src.cli import run
+        code = run(sys.argv[1:])
+        if code != -1:              # -1: "gui" command, fall through to the app
+            sys.exit(code)
     main()
+
+
+if __name__ == "__main__":
+    entry()

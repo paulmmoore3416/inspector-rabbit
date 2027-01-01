@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Paul Moore. All rights reserved.
+# Proprietary and confidential. Unauthorised copying, use or distribution is prohibited.
 """
 Inspector Rabbit - Certificate Transparency Widget
 """
@@ -143,7 +145,7 @@ class CertWidget(QWidget):
 
     def _lbl(self, text, lay):
         l = QLabel(text)
-        l.setStyleSheet("color: #484f58; font-size: 10px; font-weight: 700; letter-spacing: 1px;")
+        l.setStyleSheet("color: #8b949e; font-size: 10px; font-weight: 700; letter-spacing: 1px;")
         lay.addWidget(l)
 
     def _sep(self):
@@ -179,6 +181,8 @@ class CertWidget(QWidget):
             return
 
         self.log.append(f"✅ Found {result.total_certs} certs, {len(result.unique_subdomains)} subdomains!")
+        if getattr(result, 'source', ''):
+            self.log.append(f"   Source: {result.source}")
 
         # Subdomains
         for sub in result.unique_subdomains:

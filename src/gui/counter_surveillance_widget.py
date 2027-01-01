@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Paul Moore. All rights reserved.
+# Proprietary and confidential. Unauthorised copying, use or distribution is prohibited.
 """
 Inspector Rabbit - Counter Surveillance Monitor
 Split-screen defensive intelligence widget.
@@ -8,6 +10,7 @@ Bottom: Real-time metrics graphs — traffic I/O + detected scan attempts
 """
 
 import datetime
+import html as _html
 from typing import Optional
 
 from PyQt6.QtWidgets import (
@@ -78,8 +81,8 @@ class TerminalLog(QTextEdit):
         color = TERM_COLORS.get(kind, TERM_COLORS['info'])
         ts = datetime.datetime.now().strftime('%H:%M:%S.%f')[:-3]
         html = (
-            f'<span style="color:#484f58;">[{ts}]</span> '
-            f'<span style="color:{color};">{text}</span><br/>'
+            f'<span style="color:#8b949e;">[{ts}]</span> '
+            f'<span style="color:{color};">{_html.escape(text)}</span><br/>'
         )
         self.moveCursor(QTextCursor.MoveOperation.End)
         self.insertHtml(html)
@@ -258,11 +261,11 @@ class CounterSurveillanceWidget(QWidget):
         self.kill_btn.setFixedWidth(140)
         self.kill_btn.setStyleSheet("""
             QPushButton {
-                background: #f8514918; border: 1px solid #f8514955;
+                background: #18f85149; border: 1px solid #55f85149;
                 color: #f85149; border-radius: 8px; font-weight:700;
             }
-            QPushButton:hover { background: #f8514930; border-color: #f85149; }
-            QPushButton:pressed { background: #f8514950; }
+            QPushButton:hover { background: #30f85149; border-color: #f85149; }
+            QPushButton:pressed { background: #50f85149; }
         """)
         self.kill_btn.clicked.connect(self._kill_selected)
         lay.addWidget(self.kill_btn)
@@ -402,7 +405,7 @@ class CounterSurveillanceWidget(QWidget):
         conn_lay.addWidget(self.conn_table, 1)
 
         kill_hint = QLabel("  Double-click a row or press ⚡ Kill Connection to terminate")
-        kill_hint.setStyleSheet("color:#484f58; font-size:10px; padding:4px;")
+        kill_hint.setStyleSheet("color:#8b949e; font-size:10px; padding:4px;")
         conn_lay.addWidget(kill_hint)
         self.conn_table.doubleClicked.connect(self._kill_from_table)
         self.threat_tabs.addTab(conn_widget, "🔌 Connections (0)")
@@ -494,10 +497,10 @@ class CounterSurveillanceWidget(QWidget):
         self.start_btn.setText("⏹  Stop Monitoring")
         self.start_btn.setStyleSheet("""
             QPushButton {
-                background: #f8514918; border: 1px solid #f8514944;
+                background: #18f85149; border: 1px solid #44f85149;
                 color: #f85149; border-radius:8px; font-weight:700;
             }
-            QPushButton:hover { background:#f8514930; }
+            QPushButton:hover { background:#30f85149; }
         """)
         self._stat_status.setText("🟢  ACTIVE")
         self._stat_status.setStyleSheet("color:#3fb950; font-size:10px;")
@@ -544,7 +547,7 @@ class CounterSurveillanceWidget(QWidget):
         self.start_btn.setText("▶  Start Monitoring")
         self.start_btn.setStyleSheet("")
         self._stat_status.setText("⬛  IDLE")
-        self._stat_status.setStyleSheet("color:#484f58; font-size:10px;")
+        self._stat_status.setStyleSheet("color:#8b949e; font-size:10px;")
 
         for mod in [self._guard, self._traffic, self._scanner, self._dns]:
             if mod and mod.isRunning():
@@ -825,12 +828,12 @@ class CounterSurveillanceWidget(QWidget):
         t.setStyleSheet("""
             QTableWidget { background:#010409; border:none; }
             QHeaderView::section {
-                background:#0d1117; color:#484f58;
+                background:#0d1117; color:#8b949e;
                 border:none; border-bottom:1px solid #21262d;
                 font-size:10px; padding:4px 6px;
             }
             QTableWidget::item { padding: 2px 6px; font-size:10px; }
-            QTableWidget::item:selected { background:#1f6feb22; }
+            QTableWidget::item:selected { background:#221f6feb; }
         """)
         return t
 

@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Paul Moore. All rights reserved.
+# Proprietary and confidential. Unauthorised copying, use or distribution is prohibited.
 """
 Inspector Rabbit - Web Crawler Widget
 """
@@ -231,7 +233,7 @@ class CrawlerWidget(QWidget):
 
     def _lbl(self, text: str, layout):
         l = QLabel(text)
-        l.setStyleSheet("color: #484f58; font-size: 10px; font-weight: 700; letter-spacing: 1px;")
+        l.setStyleSheet("color: #8b949e; font-size: 10px; font-weight: 700; letter-spacing: 1px;")
         layout.addWidget(l)
 
     def _sep(self) -> QFrame:
