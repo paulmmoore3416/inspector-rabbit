@@ -68,6 +68,11 @@ hiddenimports = [
     "tqdm",
     "PIL",
     "PIL.Image",
+    # bluetooth (backends are imported dynamically per platform)
+    "bleak",
+    "bleak.backends.bluezdbus.scanner",
+    "bleak.backends.winrt.scanner",
+    "bleak.backends._manufacturers",
     # app modules
     "src",
     "src.gui",

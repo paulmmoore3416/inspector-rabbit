@@ -485,3 +485,121 @@ def test_resolver_cache_reuses_answers(monkeypatch):
             _s.getaddrinfo('bad.test', 80)
     assert calls.count('bad.test') == 2              # failures are never cached
     net._gai_cache.clear()
+
+
+# ── network scanner ──────────────────────────────────────────────────────────
+
+_NMAP_XML = """<?xml version="1.0"?>
+<nmaprun><host><status state="up"/>
+<address addr="192.168.1.20" addrtype="ipv4"/><address addr="AA:BB:CC:00:11:22" addrtype="mac" vendor="Acme"/>
+<hostnames><hostname name="nas.lan"/></hostnames>
+<ports><port protocol="tcp" portid="445"><state state="open"/><service name="microsoft-ds" product="Samba smbd" version="4.X"/></port>
+<port protocol="tcp" portid="80"><state state="closed"/><service name="http"/></port>
+<port protocol="tcp" portid="22"><state state="open"/><service name="ssh" product="OpenSSH" version="9.6"/></port></ports>
+<os><osmatch name="Linux 5.X" accuracy="96"/></os></host>
+<host><status state="down"/><address addr="192.168.1.21" addrtype="ipv4"/></host></nmaprun>"""
+
+
+def test_nmap_xml_parsed_with_services_and_risks():
+    from src.modules import net_scanner as ns
+    hosts = ns.parse_nmap_xml("Starting Nmap...\n" + _NMAP_XML)
+    assert len(hosts) == 1                      # the down host is dropped
+    h = hosts[0]
+    assert (h['ip'], h['mac'], h['vendor'], h['hostname']) == ('192.168.1.20', 'aa:bb:cc:00:11:22', 'Acme', 'nas.lan')
+    assert [p['port'] for p in h['ports']] == [445, 22]     # closed port omitted
+    assert h['ports'][0]['risk'] and 'risk' not in h['ports'][1]
+    assert h['ports'][1]['product'] == 'OpenSSH 9.6'
+    assert h['os'].startswith('Linux 5.X')
+
+
+def test_arp_scan_output_and_randomised_macs():
+    from src.modules import net_scanner as ns
+    hosts = ns.parse_arp_scan("192.168.1.1\t00:11:22:33:44:55\tNokia\n"
+                              "Interface: eth0\n192.168.1.85\t5a:00:00:00:00:01\t(Unknown: locally administered)\n")
+    assert [h['ip'] for h in hosts] == ['192.168.1.1', '192.168.1.85']
+    assert not ns.is_randomized_mac('00:11:22:33:44:55')
+    assert ns.is_randomized_mac('5a:00:00:00:00:01')
+    assert ns.mac_vendor('5a:00:00:00:00:01').startswith('Private')
+
+
+def test_scan_policy_refuses_public_and_proxied_targets(monkeypatch):
+    from src.modules import net_scanner as ns, net
+    ns.check_allowed('192.168.1.0/24')
+    ns.check_allowed('100.101.102.103')                     # tailnet
+    with pytest.raises(ns.ScanRefused):
+        ns.check_allowed('8.8.8.0/24')
+    with pytest.raises(ns.ScanRefused):
+        ns.check_allowed('10.0.0.0/7')                      # spans past private space
+    monkeypatch.setattr(net, 'proxy_active', lambda: True)
+    with pytest.raises(ns.ScanRefused, match='real IP'):
+        ns.check_allowed('8.8.8.8', allow_public=True)
+    with pytest.raises(ns.ScanRefused):
+        ns.parse_target('10.0.0.0/8')                        # larger than a /16
+    assert len(ns.parse_target('192.168.1.10-12')[0]['hosts']) == 3
+
+
+def test_new_devices_flagged_against_baseline(tmp_path, monkeypatch):
+    from src.modules import net_scanner as ns
+    monkeypatch.setattr(ns, 'BASELINE_FILE', tmp_path / 'b.json')
+    monkeypatch.setattr(ns, 'DATA_DIR', tmp_path)
+    first = [{'ip': '192.168.1.2', 'mac': 'aa:aa:aa:aa:aa:01'}]
+    created, new = ns.apply_baseline('gw:x', first)
+    assert created and new == [] and first[0]['new'] is False          # first scan = baseline
+    second = [{'ip': '192.168.1.2', 'mac': 'aa:aa:aa:aa:aa:01'}, {'ip': '192.168.1.9', 'mac': 'aa:aa:aa:aa:aa:09'}]
+    created, new = ns.apply_baseline('gw:x', second)
+    assert not created and [h['ip'] for h in new] == ['192.168.1.9']
+    assert oct(os.stat(tmp_path / 'b.json').st_mode & 0o777) == '0o600'
+
+
+# ── bluetooth ────────────────────────────────────────────────────────────────
+
+def test_bluetooth_tracker_classification():
+    from src.modules import bt_scanner as bt
+    base = '0000{:04x}-0000-1000-8000-00805f9b34fb'
+    airtag = bt.classify('AA', '', -60, {0x004C: bytes([0x12, 0x19, 0x10]) + bytes(25)}, [], {})
+    assert airtag['tracker']['confidence'] == 'high' and airtag['tracker']['separated'] is True
+    near = bt.classify('AB', '', -60, {0x004C: bytes([0x12, 0x02, 0x00, 0x01])}, [], {})
+    assert near['tracker']['confidence'] == 'low'                      # near its owner: not an alarm
+    phone = bt.classify('AC', '', -60, {0x004C: bytes([0x10, 0x05, 0x01])}, [], {})
+    assert phone['tracker'] is None and 'iPhone' in phone['kind']
+    smarttag = bt.classify('AD', '', -70, {}, [], {base.format(0xFD5A): b'\x01'})
+    assert smarttag['tracker']['type'] == 'Samsung SmartTag'
+    tile = bt.classify('AE', 'Tile', -70, {}, [base.format(0xFEED)], {})
+    assert tile['tracker']['type'] == 'Tile tracker'
+    findhub = bt.classify('AF', '', -70, {}, [base.format(0xFEAA)], {base.format(0xFEAA): b'\x41' + bytes(20)})
+    assert findhub['tracker']['type'] == 'Google Find Hub tracker'
+    beacon = bt.classify('AG', '', -70, {}, [base.format(0xFEAA)], {base.format(0xFEAA): b'\x10abc'})
+    assert beacon['tracker'] is None
+
+
+def test_bluetooth_follow_alerts(tmp_path, monkeypatch):
+    from src.modules import bt_scanner as bt
+    monkeypatch.setattr(bt, 'HISTORY_FILE', tmp_path / 'h.json')
+    monkeypatch.setattr(bt, 'DATA_DIR', tmp_path)
+
+    def tag():
+        return {'address': 'T1', 'rssi': -60, 'distance_m': 1.0,
+                'tracker': {'type': 'Samsung SmartTag', 'confidence': 'high', 'separated': None}}
+    t0 = 1_000_000.0
+    assert bt.update_history([tag()], now=t0, context='home') == []
+    assert bt.update_history([tag()], now=t0 + 20, context='home') == []          # same scan: not counted twice
+    assert bt.update_history([tag()], now=t0 + 300, context='home') == []
+    alerts = bt.update_history([tag()], now=t0 + 660, context='home')
+    assert alerts and '3 times over 11 minutes' in alerts[0]['message']
+    moved = bt.update_history([tag() | {'address': 'T2'}], now=t0 + 700, context='home')
+    assert moved == []
+    moved = bt.update_history([tag() | {'address': 'T2'}], now=t0 + 800, context='cafe')
+    assert moved and '2 different networks' in moved[0]['message']
+    owned = {'address': 'T3', 'rssi': -50, 'tracker': {'type': 'Apple Find My device', 'confidence': 'low',
+                                                       'separated': False}}
+    for i in range(4):
+        assert bt.update_history([dict(owned)], now=t0 + i * 400, context=f'n{i}') == []
+
+
+def test_bluetooth_distance_estimate():
+    from src.modules import bt_scanner as bt
+    assert bt.estimate_distance(-59) == 1.0
+    assert bt.estimate_distance(-80) > bt.estimate_distance(-65) > 1
+    assert bt.estimate_distance(-110) is None              # too far to say
+    assert bt.estimate_distance(None) is None
+    assert bt.estimate_distance(-70, tx_power=12) == bt.estimate_distance(-70)   # bogus Tx power ignored

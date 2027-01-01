@@ -36,6 +36,8 @@ from .geo_widget import GeoWidget
 from .darkweb_widget import DarkWebWidget
 from .evidence_widget import EvidenceWidget
 from .netdiag_widget import NetDiagWidget
+from .network_scanner_widget import NetworkScannerWidget
+from .bluetooth_widget import BluetoothWidget
 from .batch_widget import BatchWidget
 from .case_widget import CaseWidget
 
@@ -64,6 +66,8 @@ NAV_ITEMS = [
     ("🌑", "Dark Web",     "darkweb"),
     ("🔬", "Evidence",     "evidence"),
     ("🔌", "Net Diag",     "netdiag"),
+    ("📡", "Net Scanner",  "netscan"),
+    ("📶", "Bluetooth",    "bluetooth"),
     ("⚙️",  "Settings",    "settings"),
 ]
 
@@ -79,7 +83,7 @@ SIDEBAR_GROUPS = [
         "crawler", "graph", "timeline", "geo", "batch", "cases",
     ]),
     ("SECURITY", [
-        "countersur", "darkweb", "evidence", "netdiag",
+        "countersur", "netscan", "bluetooth", "darkweb", "evidence", "netdiag",
     ]),
     ("SYSTEM", ["settings"]),
 ]
@@ -256,6 +260,8 @@ class MainWindow(QMainWindow):
         self.darkweb_page     = DarkWebWidget()
         self.evidence_page    = EvidenceWidget()
         self.netdiag_page     = NetDiagWidget()
+        self.netscan_page     = NetworkScannerWidget()
+        self.bluetooth_page   = BluetoothWidget()
         self.settings_page    = SettingsWidget()
 
         # Order MUST match NAV_ITEMS exactly
@@ -283,7 +289,9 @@ class MainWindow(QMainWindow):
             self.darkweb_page,    # 20 darkweb
             self.evidence_page,   # 21 evidence
             self.netdiag_page,    # 22 netdiag
-            self.settings_page,   # 23 settings
+            self.netscan_page,    # 23 netscan
+            self.bluetooth_page,  # 24 bluetooth
+            self.settings_page,   # 25 settings
         ]:
             self.stack.addWidget(page)
 
@@ -379,7 +387,7 @@ class MainWindow(QMainWindow):
             self.ip_page, self.phone_page, self.cert_page,
             self.revimage_page, self.breach_page, self.social_page,
             self.geo_page, self.evidence_page, self.netdiag_page,
-            self.batch_page,
+            self.batch_page, self.netscan_page,
         ]:
             if hasattr(page, 'send_to_graph'):
                 page.send_to_graph.connect(self._add_to_graph)
@@ -404,6 +412,8 @@ class MainWindow(QMainWindow):
             ('darkweb',   self.darkweb_page),
             ('evidence',  self.evidence_page),
             ('netdiag',   self.netdiag_page),
+            ('netscan',   self.netscan_page),
+            ('bluetooth', self.bluetooth_page),
             ('batch',     self.batch_page),
             ('cases',     self.cases_page),
         ]
@@ -499,6 +509,7 @@ class MainWindow(QMainWindow):
             self.revimage_page, self.breach_page, self.social_page,
             self.geo_page, self.darkweb_page, self.evidence_page,
             self.netdiag_page, self.batch_page, self.cases_page,
+            self.netscan_page, self.bluetooth_page,
         ]:
             if hasattr(page, 'apply_settings'):
                 page.apply_settings(settings)
@@ -515,7 +526,7 @@ class MainWindow(QMainWindow):
         <p style='color:#8b949e;'>Advanced OSINT Intelligence Suite</p>
         <br>
         <p><b>Version:</b> 1.7.0</p>
-        <p><b>Modules:</b> 24 OSINT + 4 Counter-Surveillance capabilities</p>
+        <p><b>Modules:</b> 26, including network scanning and Bluetooth tracker detection</p>
         <p><b>Purpose:</b> Educational &amp; Authorized Security Research</p>
         <br>
         <p style='color:#f85149; font-size:11px;'>

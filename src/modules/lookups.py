@@ -252,6 +252,27 @@ def lookup_search(query: str, settings: Dict = None, should_stop: StopFn = None)
     return out
 
 
+def lookup_netscan(target: str, settings: Dict = None, should_stop: StopFn = None,
+                   on_progress: ProgressFn = None) -> Dict:
+    """Discover devices and services on your own networks ('auto' = every local network)."""
+    from . import net_scanner
+    s = settings or {}
+    return net_scanner.scan(target or 'auto', ports=s.get('netscan_ports', 'quick'),
+                            allow_public=bool(s.get('netscan_allow_public')),
+                            include_tailnet=bool(s.get('netscan_tailnet', True)),
+                            should_stop=should_stop, on_progress=on_progress)
+
+
+def lookup_bluetooth(target: str, settings: Dict = None, should_stop: StopFn = None,
+                     on_progress: ProgressFn = None) -> Dict:
+    """Scan nearby Bluetooth devices and flag trackers. Target: scan length in seconds, or 'auto'."""
+    from . import bt_scanner
+    s = settings or {}
+    t = (target or '').strip().lower().rstrip('s')
+    duration = int(t) if t.isdigit() else int(s.get('bt_duration', 12))
+    return bt_scanner.scan(duration, track=True, should_stop=should_stop, on_progress=on_progress)
+
+
 LOOKUPS: Dict[str, Callable[..., Dict]] = {
     "username": lookup_username,
     "domain": lookup_domain,
@@ -262,6 +283,8 @@ LOOKUPS: Dict[str, Callable[..., Dict]] = {
     "breach": lookup_breach,
     "social": lookup_social,
     "search": lookup_search,
+    "netscan": lookup_netscan,
+    "bluetooth": lookup_bluetooth,
 }
 
 

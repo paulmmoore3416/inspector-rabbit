@@ -12,6 +12,17 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Reliability, accuracy and automation release.
 
 ### Added
+- **Network Scanner** page and `netscan` command: finds every device on your networks (arp-scan, then nmap, then an
+  unprivileged TCP sweep). Each device gets its vendor (IEEE OUI), reverse-DNS/mDNS name and randomised-MAC detection;
+  there are four port-scan depths up to nmap `-sV -O`. Risky exposed services are flagged.
+  - The first scan of a network is saved as a baseline, and later scans flag **new devices**.
+  - Lists Tailscale peers. Recognises a local honeypot (OpenCanary), so its decoys are not reported as risks.
+  - Public targets are refused by default and always while proxied.
+- **Bluetooth & Trackers** page and `bluetooth` command: nearby BLE and classic devices with maker, type, signal and
+  a rough distance. Detects AirTag/Find My (separated-from-owner frames), Samsung SmartTag, Tile, Chipolo,
+  Google Find Hub and DULT trackers.
+  - **Watch mode** (`--watch MIN` in the CLI) keeps a sighting history and warns when a tracker keeps following you.
+- Disabled primary/Stop buttons now look disabled on every page.
 - **Command-line interface** (`src/cli.py`): `inspector-rabbit <command> <target>` runs username, domain, email, IP,
   phone, cert, breach, social and web-search lookups without the GUI. Human-readable or `--json` output, `-o` to save,
   `-f` for target files (or `-` for stdin), `--tor` / `--proxy` / `--direct` per run, live progress, clean Ctrl-C.
@@ -24,7 +35,7 @@ Reliability, accuracy and automation release.
 - Own-network bypass: requests to loopback, private LAN and Tailscale addresses skip the proxy and kill switch.
 - In-process DNS cache (5 min, successes only, unused when SOCKS-proxied) so large scans don't trip local resolver
   rate limits such as Pi-hole's 1000 queries/minute.
-- 10 new offline tests (35 total).
+- 17 new offline tests (42 total).
 
 ### Fixed
 - **Username scans could hang forever.** urllib3 honoured `Retry-After` headers (Codecademy sends 300 s), sleeping inside a

@@ -23,7 +23,7 @@
 
 ## ✨ Features
 
-Inspector Rabbit packs **24 OSINT and counter-surveillance modules** into one dark-themed desktop app.
+Inspector Rabbit packs **26 OSINT, network and counter-surveillance modules** into one dark-themed desktop app.
 Every data source was live-tested for v1.7.0. When a source is blocked, rate-limited or needs a key, the app says so instead of guessing.
 
 | Module | What it really does |
@@ -42,6 +42,8 @@ Every data source was live-tested for v1.7.0. When a source is blocked, rate-lim
 | 🌑 **Dark Web** | Ahmia Tor index · Intelligence X · paste sites · GitHub code leaks · URLScan |
 | 🕷️ **Web Crawler** | robots-aware spider · validated emails/phones · social links |
 | 🗺️ **GeoIP Map** · 🔬 **Evidence Capture** · 🔌 **Net Diagnostics** · 📦 **Batch** · 📂 **Cases** · 🕸️ **Graph** · 📅 **Timeline** | Investigation workflow, SHA-256 evidence manifests, bulk processing |
+| 📡 **Network Scanner** | Every device on your LAN (arp-scan → nmap → TCP fallback) · vendor from MAC · rDNS/mDNS names · services & versions · OS guess · risky-service flags · **new-device alerts** vs. a saved baseline · Tailscale peers |
+| 📶 **Bluetooth & Trackers** | Nearby BLE + classic devices · maker, type, signal & rough distance · detects **AirTag / Find My, Samsung SmartTag, Tile, Chipolo, Google Find Hub** and DULT tags · **Watch mode** flags a tracker that keeps following you |
 | 🛡️ **Counter-Surveillance** | Connection guard · scan detector · traffic monitor · DNS leak/hijack monitor (Tailscale-aware) |
 | 🧅 **Network Privacy** | Tor / SOCKS / HTTP proxy for every lookup · **kill switch** · DNS-over-HTTPS when proxied |
 | ⌨️ **Command line** | Every core lookup headless: `inspector-rabbit domain example.com --json` · batch files · Tor per run |
@@ -109,7 +111,10 @@ inspector-rabbit ip 8.8.8.8 1.1.1.1 -o ips.json    # several targets, save all r
 inspector-rabbit email -f addresses.txt --tor      # targets from a file, via Tor + kill switch
 inspector-rabbit breach acme.com --type domain
 inspector-rabbit search 'site:pastebin.com "acme.com"'
-inspector-rabbit -h                                # all commands: username domain email ip phone cert breach social search
+inspector-rabbit netscan --ports standard        # devices + services on every local network
+inspector-rabbit netscan 192.168.1.0/24 --json
+inspector-rabbit bluetooth --watch 2               # scan every 2 min, alert on trackers following you
+inspector-rabbit -h                                # all commands: username domain email ip phone cert breach social search netscan bluetooth
 ```
 
 `--tor`, `--proxy URL` and `--direct` override the GUI's network setting for one run. Exit codes: `0` ok, `1` every target failed,
@@ -133,10 +138,29 @@ To send SearXNG's own searches through Tor, uncomment `outgoing.proxies` in `dep
 
 ---
 
+## 📡 Network & Bluetooth Scanning
+
+Both scanners work without root. For the fastest and most complete results, give the scanners raw-socket access once:
+
+```bash
+sudo setcap cap_net_raw,cap_net_admin+eip /usr/bin/nmap     # SYN + OS detection
+sudo setcap cap_net_raw+ep /usr/bin/arp-scan                 # layer-2 sweep (some distros already do this)
+```
+
+Without them the network scanner falls back to nmap connect scans or a plain TCP sweep, and the page shows what is missing.
+Bluetooth uses BlueZ through D-Bus (`bleak`) and needs only a powered-on adapter.
+
+- The first scan of a network is saved as its **baseline** (in `~/.local/share/inspector-rabbit/`, owner-only). Later scans flag any device that wasn't there before.
+- **Tracker alerts**: a tracker seen in 3+ scans over 10+ minutes, or on more than one network, is reported as possibly travelling with you. Apple Find My devices that are *near their owner* are listed but never alerted on.
+- Public targets are refused unless you tick *Allow public targets*, and always while a proxy or Tor is active, because nmap can't be routed through Tor. **Only scan networks and devices you own or are authorised to test.**
+
+---
+
 ## 📋 Requirements
 
 - **OS**: Ubuntu 22.04+ / Debian 11+ (or any modern Linux)
 - **Python**: 3.9+
+- **Optional tools**: `nmap`, `arp-scan`, `avahi` (mDNS names), BlueZ (Bluetooth)
 - **Dependencies**: See [`requirements.txt`](requirements.txt)
 
 Install with `pip3 install -r requirements.txt`. Key packages: PyQt6, requests + PySocks, dnspython, python-whois, phonenumbers, Pillow, pypdf, cryptography, beautifulsoup4/lxml, reportlab, matplotlib, psutil.
@@ -226,6 +250,8 @@ inspector-rabbit/
     ├── modules/                 # OSINT backend logic
     │   ├── lookups.py           # Headless lookups shared by Batch and the CLI
     │   ├── net.py               # Proxy / kill switch / DoH / resolver cache
+    │   ├── net_scanner.py       # LAN discovery, service scan, new-device baseline
+    │   ├── bt_scanner.py        # Bluetooth scan + tracker detection
     │   ├── username_checker.py
     │   ├── domain_intel.py
     │   ├── email_osint.py

@@ -57,7 +57,7 @@ class HeroBanner(QFrame):
         title.setStyleSheet("color: #f5f5f7; border: none; background: transparent;")
         text_col.addWidget(title)
 
-        subtitle = QLabel("Advanced Open Source Intelligence Suite  ·  v1.7.0  ·  24 Modules")
+        subtitle = QLabel("Advanced Open Source Intelligence Suite  ·  v1.7.0  ·  26 Modules")
         subtitle.setFont(QFont("Ubuntu", 12))
         subtitle.setStyleSheet("color: #98989d; border: none; background: transparent;")
         text_col.addWidget(subtitle)
@@ -289,7 +289,7 @@ class DashboardWidget(QWidget):
         stats_grid.setSpacing(10)
         for i, (val, lbl, col, ico) in enumerate([
             ("260+", "Sites Checked",      _TEAL,   "🌐"),
-            ("24+",  "OSINT Modules",      _PURPLE, "🔧"),
+            ("26",   "Modules",      _PURPLE, "🔧"),
             ("8",    "DNS Record Types",   _GREEN,  "📡"),
             ("60+",  "Dork Templates",     _ORANGE, "🔍"),
             ("3",    "Export Formats",     _BLUE,   "📄"),
@@ -371,6 +371,12 @@ class DashboardWidget(QWidget):
             ("🔌", "Network Diagnostics",
              "Ping · traceroute · port banner grab · rDNS · fingerprinting.",
              "Run →", _ORANGE, "netdiag"),
+            ("📡", "Network Scanner",
+             "Every device on your LAN · services & versions · new-device alerts.",
+             "Scan →", _MINT, "netscan"),
+            ("📶", "Bluetooth & Trackers",
+             "Nearby devices · AirTag / SmartTag / Tile detection · follow alerts.",
+             "Scan →", _BLUE, "bluetooth"),
         ]
 
         for i, (icon, title, desc, action, color, page) in enumerate(features):

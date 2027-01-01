@@ -150,6 +150,11 @@ QPushButton#dangerBtn:hover {
     background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
         stop:0 #c02820, stop:1 #d93025);
 }
+QPushButton#primaryBtn:disabled, QPushButton#dangerBtn:disabled, QPushButton#successBtn:disabled {
+    background: #1c2128;
+    color: #6e7681;
+    border: 1px solid #30363d;
+}
 
 QPushButton#successBtn {
     background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
