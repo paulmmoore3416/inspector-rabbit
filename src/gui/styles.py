@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Paul Moore. All rights reserved.
+# Proprietary and confidential. Unauthorised copying, use or distribution is prohibited.
 """
 Inspector Rabbit - Global Stylesheet  v1.7.0
 Space Gray theme — Apple-inspired warm dark gray palette.

@@ -10,7 +10,7 @@
 ![Python](https://img.shields.io/badge/python-3.9%2B-00f5ff?style=flat-square&labelColor=010409&logo=python&logoColor=white)
 ![PyQt6](https://img.shields.io/badge/PyQt6-6.x-7c3aed?style=flat-square&labelColor=010409)
 ![Platform](https://img.shields.io/badge/platform-Linux-3fb950?style=flat-square&labelColor=010409)
-![License](https://img.shields.io/badge/license-MIT-ffa657?style=flat-square&labelColor=010409)
+![License](https://img.shields.io/badge/license-proprietary-ffa657?style=flat-square&labelColor=010409)
 ![Education](https://img.shields.io/badge/use-educational%20%26%20authorized%20only-f85149?style=flat-square&labelColor=010409)
 
 <img src="assets/rabbit_running.gif" alt="Inspector Rabbit in action" width="400"/>
@@ -55,8 +55,7 @@ Every data source was live-tested for v1.7.0. When a source is blocked, rate-lim
 ### Option 1: .deb Package (Recommended for Ubuntu/Debian)
 
 ```bash
-# Download the latest release
-wget https://github.com/paulmmoore3416/inspector-rabbit/releases/latest/download/inspector-rabbit_1.7.0_amd64.deb
+# Download inspector-rabbit_1.7.0_amd64.deb from the Releases page (licensed users only)
 
 # Install
 sudo dpkg -i inspector-rabbit_1.7.0_amd64.deb
@@ -294,19 +293,18 @@ inspector-rabbit/
 
 ---
 
-## 🤝 Contributing
+## 🤝 Contributions
 
-1. Fork the repository
-2. Create a feature branch: `git checkout -b feature/new-module`
-3. Commit your changes: `git commit -m 'Add new OSINT module'`
-4. Push to the branch: `git push origin feature/new-module`
-5. Open a Pull Request
+Inspector Rabbit is proprietary software. External contributions, forks and redistribution are not accepted.
 
 ---
 
 ## 📄 License
 
-MIT License — see [LICENSE](LICENSE) for details.
+**Proprietary. © 2026 Paul Moore. All rights reserved.** Inspector Rabbit may not be used, copied, modified or
+distributed without a written licence from the copyright holder; see [LICENSE](LICENSE).
+Open-source components used by the app keep their own licences; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Versions 1.0.0 to 1.6.0 were previously released under the MIT License.
 
 ---
 

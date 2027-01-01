@@ -11,6 +11,11 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 Reliability, accuracy and automation release.
 
+### Licence
+- **Inspector Rabbit is now proprietary software, © 2026 Paul Moore. All rights reserved.** 1.7.0 and every later
+  change are closed source; see `LICENSE`. Versions 1.0.0 to 1.6.0 were released under the MIT License.
+  Third-party components are listed in `THIRD_PARTY_NOTICES.md`.
+
 ### Added
 - **Network Scanner** page and `netscan` command: finds every device on your networks (arp-scan, then nmap, then an
   unprivileged TCP sweep). Each device gets its vendor (IEEE OUI), reverse-DNS/mDNS name and randomised-MAC detection;

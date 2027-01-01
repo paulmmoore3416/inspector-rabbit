@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Paul Moore. All rights reserved.
+# Proprietary and confidential. Unauthorised copying, use or distribution is prohibited.
 """
 Inspector Rabbit - Settings Widget
 API keys, preferences, and configuration
@@ -413,7 +415,8 @@ class SettingsWidget(QWidget):
         Inspired by: Sherlock, Maltego, SpiderFoot, Shodan, Recon-ng, Google Dorks<br>
         Built with: Python, PyQt6, requests, dnspython, phonenumbers, Pillow, pypdf<br>
         Site rules: Sherlock Project (MIT) · Disposable domains: CC0 list<br><br>
-        ⚠️ For educational and authorized security research only.
+        © 2026 Paul Moore. All rights reserved. Proprietary software.<br>
+        ⚠️ For authorized security research only.
         </span>
         </div>
         """)

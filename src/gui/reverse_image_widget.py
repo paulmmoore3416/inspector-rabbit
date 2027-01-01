@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Paul Moore. All rights reserved.
+# Proprietary and confidential. Unauthorised copying, use or distribution is prohibited.
 """
 Inspector Rabbit - Reverse Image Search & EXIF Widget
 Load image from URL or local file, preview thumbnail, view EXIF metadata,

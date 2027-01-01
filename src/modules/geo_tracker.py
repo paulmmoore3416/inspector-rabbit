@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Paul Moore. All rights reserved.
+# Proprietary and confidential. Unauthorised copying, use or distribution is prohibited.
 """
 Inspector Rabbit - GeoIP Tracker Module
 Resolves IPs/domains and geolocates them using ip-api.com batch API (free, no key).

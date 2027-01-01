@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Paul Moore. All rights reserved.
+# Proprietary and confidential. Unauthorised copying, use or distribution is prohibited.
 # Run Inspector Rabbit in a locked-down container.
 #
 #   ./run-container.sh            build (first time) and run

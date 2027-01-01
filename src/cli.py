@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Paul Moore. All rights reserved.
+# Proprietary and confidential. Unauthorised copying, use or distribution is prohibited.
 """
 Inspector Rabbit - command-line interface
 
@@ -58,7 +60,7 @@ def build_parser() -> argparse.ArgumentParser:
         prog='inspector-rabbit',
         description='Inspector Rabbit OSINT suite. With no command the desktop app starts.',
         epilog='Run "inspector-rabbit <command> -h" for help on one command.')
-    p.add_argument('--version', action='version', version=f'Inspector Rabbit {APP_VERSION}')
+    p.add_argument('--version', action='version', version=f'Inspector Rabbit {APP_VERSION} · © 2026 Paul Moore. All rights reserved.')
     sub = p.add_subparsers(dest='command', metavar='<command>')
     sub.add_parser('gui', help='start the desktop app (default)')
     for name in LOOKUPS:

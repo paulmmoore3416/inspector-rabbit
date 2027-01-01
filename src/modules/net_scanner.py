@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Paul Moore. All rights reserved.
+# Proprietary and confidential. Unauthorised copying, use or distribution is prohibited.
 """
 Inspector Rabbit - Network Scanner
 Discovers devices on your own networks and fingerprints the services they run.
@@ -104,12 +106,34 @@ def _run_json(cmd: List[str], timeout: float = 5.0):
         return None
 
 
+def _no_new_privs() -> bool:
+    try:
+        with open('/proc/self/status') as fh:
+            for line in fh:
+                if line.startswith('NoNewPrivs:'):
+                    return line.split()[1] == '1'
+    except OSError:
+        pass
+    return False
+
+
+def _in_user_namespace() -> bool:
+    """True inside a non-initial user namespace (e.g. a sandboxed systemd user service)."""
+    try:
+        with open('/proc/self/uid_map') as fh:
+            return fh.read().split() != ['0', '0', '4294967295']
+    except OSError:
+        return False
+
+
 def _has_raw_caps(path: Optional[str]) -> bool:
     """True when the binary can open raw sockets without sudo (file capabilities)."""
     if not path:
         return False
     if os.geteuid() == 0:
         return True
+    if _no_new_privs() or _in_user_namespace():
+        return False        # sandboxed: file capabilities don't apply to the host network here
     getcap = shutil.which('getcap')
     if getcap:
         try:

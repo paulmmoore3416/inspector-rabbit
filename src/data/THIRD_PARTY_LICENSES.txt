@@ -1,3 +1,7 @@
+Inspector Rabbit is proprietary software, (c) 2026 Paul Moore. All rights reserved.
+It bundles the third-party data below, which remains under its own licences.
+See THIRD_PARTY_NOTICES.md for the libraries the app uses.
+
 Inspector Rabbit bundles third-party data:
 
 src/data/sites.json — site detection rules derived from the Sherlock Project
