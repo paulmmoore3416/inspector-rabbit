@@ -90,7 +90,7 @@ SOURCES: Dict[str, Dict] = {
         'note': 'Allowed under the GitHub Terms of Service and API rate limits.',
     },
     'ahmia': {
-        'name': 'Ahmia', 'used_for': 'Tor hidden-service search',
+        'name': 'Ahmia', 'used_for': 'Tor hidden-service search; onion directory for the crawler',
         'commercial': 'unverified', 'terms': 'https://ahmia.fi/',
         'note': 'Commercial terms not confirmed.',
     },

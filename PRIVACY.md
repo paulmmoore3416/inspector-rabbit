@@ -13,6 +13,9 @@ accounts, servers, telemetry, analytics or crash reporting. The authors receive 
 | Evidence captures | `~/.inspector_rabbit_evidence/` | Screenshots and page captures, with SHA-256 hashes. |
 | Network baseline | `~/.local/share/inspector-rabbit/net_baseline.json` | Devices seen on your networks (0600). |
 | Bluetooth sightings | `~/.local/share/inspector-rabbit/bt_history.json` | 24-hour window, used for "following you" alerts (0600). |
+| Onion search index | `~/.local/share/inspector-rabbit/onion/` | Text of crawled onion pages, blocklist hashes, cached Ahmia lists (0700/0600). **Clear index** deletes the pages. |
+| Private Tor data | `~/.local/share/inspector-rabbit/tor/` | Tor's own state for the app's private instance. |
+| Client audits | Only where you export them | Audit results are not stored by the app unless you export them. |
 | Reports you export | Wherever you save them | HTML, JSON, CSV or PDF. |
 
 Set `INSPECTOR_RABBIT_HOME` to keep everything under another folder. To delete all app data, remove the
@@ -31,6 +34,8 @@ its own privacy policy. [DATA_SOURCES.md](DATA_SOURCES.md) lists every service a
 - Email addresses sent to Gravatar are hashed first (SHA-256).
 - The network and Bluetooth scanners work locally and send no results online. The network scanner does
   reverse-DNS lookups for devices it finds, through your normal DNS resolver.
+- Onion searches run entirely against the local index; nothing you type is sent anywhere. Crawling goes only
+  through Tor, to onion sites, plus Ahmia (for its directory and ban list) and check.torproject.org.
 - The Tor and proxy options route lookups through Tor or a proxy you choose, so services see the exit
   address instead of yours. The kill switch stops all lookups if the proxy is down.
 

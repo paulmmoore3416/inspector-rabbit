@@ -51,7 +51,7 @@ except ImportError:
     _HAVE_DNSPYTHON = False
 
 
-APP_VERSION = "1.7.0"
+APP_VERSION = "1.8.0"
 
 BROWSER_UA = (
     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "

@@ -618,3 +618,50 @@ def test_commercial_source_policy():
     from src.modules.domain_intel import get_internetdb
     assert 'skipped' in get_internetdb('192.0.2.1')['note']   # no request made
     sources.configure({})
+
+
+def test_onion_engine_safety(tmp_path):
+    from src.modules import onion_engine as oe
+    v3 = 'a' * 55 + 'd.onion'
+    assert oe.onion_host(f'http://{v3}/x') == v3
+    assert oe.onion_host(f'https://www.{v3}/') == f'www.{v3}' and oe.site_of(f'www.{v3}') == v3
+    assert oe.onion_host('http://example.com/') == '' and oe.onion_host('http://abcdefghij234567.onion/') == ''
+    # Strong terms block, news-style single weak mentions don't, innocent words never do
+    assert oe.is_abusive('pthc') and oe.is_abusive('cp links')
+    assert not oe.is_abusive('pedometer encyclopedia kiddie pool') and not oe.is_abusive('pedophile arrested')
+    assert oe.is_abusive_query('pedo')
+    # Parsing keeps text only and onion links only (no media, no clearnet, no binaries)
+    html = (f'<html><head><title>T</title><script>alert(1)</script></head><body><img src="x.jpg">hello '
+            f'<a href="/page">p</a><a href="/f.zip">z</a><a href="https://example.com/">c</a></body></html>')
+    title, _, body, links = oe.parse_page(html, f'http://{v3}/', 'text/html')
+    assert title == 'T' and 'alert' not in body and 'hello' in body
+    assert links == {f'http://{v3}/page'}
+    # Index: FTS search, refused queries, and blocking purges a site
+    ix = oe.Index(tmp_path / 'i.db')
+    ix.add_page(f'http://{v3}/', v3, 'Ransomware leak site', '', 'leaked corporate files')
+    assert ix.search('ransomware')['total'] == 1 and ix.search('"corporate files"')['total'] == 1
+    assert ix.search('pthc').get('refused')
+    assert ix.fts_query('a"b OR c*') == '"a" AND "b" AND "OR" AND "c"*'
+    ix.block(f'www.{v3}', 'test')
+    assert ix.search('ransomware')['total'] == 0 and ix.is_blocked(v3)
+    assert oct((tmp_path / 'i.db').stat().st_mode & 0o777) == '0o600'
+
+
+def test_audit_findings_and_report():
+    from src.modules import audit_report as ar
+    raw = {'breach': [{'query': 'a@example.com', 'breaches': [
+               {'breach_name': 'X', 'severity': 'high', 'data_classes': ['Passwords'], 'source': 'HIBP'},
+               {'breach_name': 'Y', 'severity': 'high', 'data_classes': ['Passwords'], 'source': 'XposedOrNot'}]}],
+           'netscan': [{'total': 1, 'networks': [{}], 'open_ports': 1, 'new_devices': [], 'hosts': [],
+                        'risks': [{'ip': '192.0.2.1', 'port': 23, 'service': 'telnet', 'risk': 'Telnet'}]}],
+           'bluetooth': [{'total': 0, 'duration': 5, 'alerts': [], 'trackers': []}]}
+    f = ar.build_findings(raw)
+    assert [x['severity'] for x in f][:3] == ['high', 'high', 'high'] and f[-1]['severity'] == 'info'
+    assert any('Telnet' in x['fix'] for x in f)
+    attr = ar.attribution_for(raw)
+    assert any('Have I Been Pwned' in a for a in attr) and any('XposedOrNot' in a for a in attr)
+    audit = {'client': {'name': 'C <b>', 'authorisation': 'A1', 'emails': ['a@example.com']}, 'raw': raw,
+             'findings': f, 'attribution': attr, 'errors': [], 'started': '2026-01-01T00:00:00',
+             'finished': '2026-01-01T00:10:00'}
+    html = ar.render_html(audit, 'P')
+    assert 'C &lt;b&gt;' in html and 'and 1 similar finding' in html and 'haveibeenpwned.com' in html

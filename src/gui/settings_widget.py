@@ -456,7 +456,7 @@ class SettingsWidget(QWidget):
         about_html.setStyleSheet("QTextEdit { background: transparent; border: none; color: #8b949e; }")
         about_html.setHtml("""
         <div style='color:#c9d1d9;'>
-        <b style='color:#00f5ff;'>🐇 Inspector Rabbit v1.7.0</b><br>
+        <b style='color:#00f5ff;'>🐇 Inspector Rabbit v1.8.0</b><br>
         Advanced Open Source Intelligence Suite<br><br>
         <span style='color:#8b949e; font-size:11px;'>
         Inspired by: Sherlock, Maltego, SpiderFoot, Shodan, Recon-ng, Google Dorks<br>

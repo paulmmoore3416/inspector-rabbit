@@ -7,6 +7,27 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [1.8.0] — 2026-12-31
+
+### Added
+- **Onion Search**: your own dark-web search engine. A search bar over a private SQLite FTS5 index of onion
+  services, with ranked results and highlighted snippets. The crawler discovers sites from Ahmia's directory and
+  your own seeds, fetches them over Tor and indexes their text.
+  - Isolated crawling in rootless Podman (`deploy/onion-search/crawl.sh`): the crawler sits on an internal network
+    whose only exit is a Tor container; read-only, no capabilities, resource limits. `--leak-test` included.
+  - In-app fallback through a private Tor instance managed by the app (`tor_manager.py`: SOCKS 9060 with
+    SafeSocks and circuit isolation, cookie-auth control port, exits with the app).
+  - Safeguards: Tor confirmation before crawling, onion-only and text-only fetching, no cookies/JS/forms, Ahmia
+    ban list, local abuse filter with site blocking and purge, refused abuse searches with reporting links,
+    robots.txt and rate limits, owner-only storage.
+  - `inspector-rabbit onion search|crawl|stats` on the command line.
+- **Client Audit Report** page: runs breach, email, username, phone, domain, network and Bluetooth checks for one
+  client and produces a risk-ranked report with a grouped fix list, device inventory and required source credits.
+  Export as HTML, PDF (rendered with Qt) or JSON. Requires an authorisation reference.
+- 2 new offline tests (45 total).
+
+---
+
 ## [1.7.0] — 2026-12-31
 
 Reliability, accuracy and automation release.

@@ -1,0 +1,10 @@
+# Onion-search crawler. Runs on an internal network with no route to the
+# internet: its only way out is the Tor container.
+FROM docker.io/library/python:3.12-alpine
+RUN pip install --no-cache-dir "requests[socks]==2.32.*" "beautifulsoup4==4.13.*" \
+ && adduser -D -u 1000 crawler
+COPY onion_engine.py /app/onion_engine.py
+USER crawler
+WORKDIR /app
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 IR_ONION_DIR=/data IR_TOR_SOCKS=tor:9050
+ENTRYPOINT ["python", "-I", "/app/onion_engine.py"]

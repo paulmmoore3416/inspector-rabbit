@@ -1,5 +1,5 @@
 """
-Inspector Rabbit - Dark Web Exposure Widget  v1.7.0
+Inspector Rabbit - Dark Web Exposure Widget  v1.8.0
 Space Gray theme. Per-source toggles, stop button, detail panel,
 query history, CSV/JSON export.
 """

@@ -1,0 +1,7 @@
+# Tor client for the onion-search crawler. The only container with internet access.
+FROM docker.io/library/alpine:3.22
+RUN apk add --no-cache tor && mkdir -p /var/lib/tor && chown tor:tor /var/lib/tor && chmod 700 /var/lib/tor
+COPY torrc /etc/tor/torrc
+USER tor
+EXPOSE 9050
+ENTRYPOINT ["tor", "-f", "/etc/tor/torrc"]

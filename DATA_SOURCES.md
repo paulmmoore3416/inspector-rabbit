@@ -49,6 +49,15 @@ terms; keep request rates low and don't collect more than you need.
 Search, dork and crawler modules query the search engine you choose (your own SearXNG instance, Brave
 Search API, Google Programmable Search or others) under that engine's terms.
 
+## Onion search
+
+| Source | Used for | Notes |
+|--------|----------|-------|
+| [Ahmia](https://ahmia.fi/) directory (`/onions/`) | Discovering onion services to crawl | Cached for 7 days. Skipped in Commercial use mode until you mark Ahmia as checked. |
+| [Ahmia](https://ahmia.fi/) ban list (`/blacklist/banned/`) | Safety: sites that are never contacted | Abuse material and sites that opted out of indexing. Always used; cached for 24 hours. |
+| [check.torproject.org](https://check.torproject.org/api/ip) | Confirming traffic goes through Tor | Called once per crawl. |
+| Onion services themselves | Page text for the index | Fetched over Tor, robots.txt honoured, rate-limited. Site operators' terms still apply to how you use their content. |
+
 ## Attribution
 
 If you show results to anyone else, such as in a client report, credit the sources that require it:

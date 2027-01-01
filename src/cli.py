@@ -311,8 +311,21 @@ def _watch_bluetooth(args, settings, stop) -> int:
 
 # ── main ─────────────────────────────────────────────────────────────────────
 
+def _onion(argv: List[str]) -> int:
+    """`inspector-rabbit onion search|crawl|stats …` — the private onion search engine."""
+    from .modules import onion_engine
+    if argv and argv[0] == 'crawl' and not any(a.startswith('--tor') for a in argv):
+        from .modules import tor_manager
+        port = tor_manager.ensure_running(lambda p: print(f'Tor {p}%', file=sys.stderr))
+        argv = ['--tor', f'127.0.0.1:{port}', *argv]
+    return onion_engine.main(argv or ['--help'])
+
+
 def run(argv: Iterable[str]) -> int:
-    args = build_parser().parse_args(list(argv))
+    argv = list(argv)
+    if argv[:1] == ['onion']:
+        return _onion(argv[1:])
+    args = build_parser().parse_args(argv)
     if args.command in (None, 'gui'):
         return -1                                   # caller starts the GUI
     module = args.command

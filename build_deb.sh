@@ -5,7 +5,7 @@
 set -e
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 APP_NAME="inspector-rabbit"
-APP_VERSION="1.7.0"
+APP_VERSION="1.8.0"
 APP_DIR="/opt/inspector-rabbit"
 DEB_DIR="${SCRIPT_DIR}/debian_pkg"
 PKG_NAME="${APP_NAME}_${APP_VERSION}_amd64"
@@ -61,6 +61,7 @@ mkdir -p "${DEB_DIR}/${PKG_NAME}/usr/share/inspector-rabbit"
 # ===== Copy application files =====
 log "Copying application files..."
 cp -r "${SCRIPT_DIR}/src" "${DEB_DIR}/${PKG_NAME}/opt/inspector-rabbit/"
+cp -r "${SCRIPT_DIR}/deploy" "${DEB_DIR}/${PKG_NAME}/opt/inspector-rabbit/"
 cp "${SCRIPT_DIR}/inspector_rabbit.py" "${DEB_DIR}/${PKG_NAME}/opt/inspector-rabbit/"
 chmod 755 "${DEB_DIR}/${PKG_NAME}/opt/inspector-rabbit/inspector_rabbit.py"
 
@@ -191,7 +192,8 @@ Priority: optional
 Architecture: amd64
 Installed-Size: ${INSTALLED_SIZE}
 Depends: python3 (>= 3.9), python3-pip, python3-pyqt6 | python3-qt6
-Recommends: python3-requests, python3-bs4
+Recommends: python3-requests, python3-bs4, tor, nmap, arp-scan
+Suggests: podman
 Maintainer: Paul Moore <paulmmoore3416@users.noreply.github.com>
 Description: Advanced OSINT Intelligence Suite
  Inspector Rabbit is a powerful desktop OSINT tool combining features from
