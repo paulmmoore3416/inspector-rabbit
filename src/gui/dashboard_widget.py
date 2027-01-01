@@ -1,5 +1,5 @@
 """
-Inspector Rabbit - Dashboard Widget  v1.7.0
+Inspector Rabbit - Dashboard Widget  v1.8.0
 Space Gray theme: clean hero, refined stat cards, per-module feature cards.
 """
 
@@ -57,7 +57,7 @@ class HeroBanner(QFrame):
         title.setStyleSheet("color: #f5f5f7; border: none; background: transparent;")
         text_col.addWidget(title)
 
-        subtitle = QLabel("Advanced Open Source Intelligence Suite  ·  v1.7.0  ·  26 Modules")
+        subtitle = QLabel("Advanced Open Source Intelligence Suite  ·  v1.8.0  ·  28 Modules")
         subtitle.setFont(QFont("Ubuntu", 12))
         subtitle.setStyleSheet("color: #98989d; border: none; background: transparent;")
         text_col.addWidget(subtitle)
@@ -289,7 +289,7 @@ class DashboardWidget(QWidget):
         stats_grid.setSpacing(10)
         for i, (val, lbl, col, ico) in enumerate([
             ("260+", "Sites Checked",      _TEAL,   "🌐"),
-            ("26",   "Modules",      _PURPLE, "🔧"),
+            ("28",   "Modules",      _PURPLE, "🔧"),
             ("8",    "DNS Record Types",   _GREEN,  "📡"),
             ("60+",  "Dork Templates",     _ORANGE, "🔍"),
             ("3",    "Export Formats",     _BLUE,   "📄"),
@@ -377,6 +377,12 @@ class DashboardWidget(QWidget):
             ("📶", "Bluetooth & Trackers",
              "Nearby devices · AirTag / SmartTag / Tile detection · follow alerts.",
              "Scan →", _BLUE, "bluetooth"),
+            ("🧅", "Onion Search",
+             "Your own dark-web search engine · private index · Tor-only crawler.",
+             "Search →", _PURPLE, "onion"),
+            ("📋", "Client Audit Report",
+             "Footprint, breaches, network & tracker sweep → client-ready report.",
+             "Start →", _ORANGE, "audit"),
         ]
 
         for i, (icon, title, desc, action, color, page) in enumerate(features):

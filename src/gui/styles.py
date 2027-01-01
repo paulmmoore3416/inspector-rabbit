@@ -1,5 +1,5 @@
 """
-Inspector Rabbit - Global Stylesheet  v1.7.0
+Inspector Rabbit - Global Stylesheet  v1.8.0
 Space Gray theme — Apple-inspired warm dark gray palette.
 """
 

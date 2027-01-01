@@ -6,7 +6,7 @@
 
 ### Advanced Open Source Intelligence Suite
 
-![Version](https://img.shields.io/badge/version-1.7.0-00f5ff?style=flat-square&labelColor=010409)
+![Version](https://img.shields.io/badge/version-1.8.0-00f5ff?style=flat-square&labelColor=010409)
 ![Python](https://img.shields.io/badge/python-3.9%2B-00f5ff?style=flat-square&labelColor=010409&logo=python&logoColor=white)
 ![PyQt6](https://img.shields.io/badge/PyQt6-6.x-7c3aed?style=flat-square&labelColor=010409)
 ![Platform](https://img.shields.io/badge/platform-Linux-3fb950?style=flat-square&labelColor=010409)
@@ -43,6 +43,8 @@ Every data source was live-tested for v1.7.0. When a source is blocked, rate-lim
 | 🕷️ **Web Crawler** | robots-aware spider · validated emails/phones · social links |
 | 🗺️ **GeoIP Map** · 🔬 **Evidence Capture** · 🔌 **Net Diagnostics** · 📦 **Batch** · 📂 **Cases** · 🕸️ **Graph** · 📅 **Timeline** | Investigation workflow, SHA-256 evidence manifests, bulk processing |
 | 📡 **Network Scanner** | Every device on your LAN (arp-scan → nmap → TCP fallback) · vendor from MAC · rDNS/mDNS names · services & versions · OS guess · risky-service flags · **new-device alerts** vs. a saved baseline · Tailscale peers |
+| 🧅 **Onion Search** | **Your own dark-web search engine**: a search bar over a private full-text index of onion services, built by a Tor-only crawler (isolated in rootless Podman). Text only, abuse filter, instant local search |
+| 📋 **Client Audit Report** | Emails, usernames, phones, business domains + optional network and tracker sweeps → a risk-ranked **client-ready report** (HTML / PDF / JSON) with a grouped fix list and required source credits |
 | 📶 **Bluetooth & Trackers** | Nearby BLE + classic devices · maker, type, signal & rough distance · detects **AirTag / Find My, Samsung SmartTag, Tile, Chipolo, Google Find Hub** and DULT tags · **Watch mode** flags a tracker that keeps following you |
 | 🛡️ **Counter-Surveillance** | Connection guard · scan detector · traffic monitor · DNS leak/hijack monitor (Tailscale-aware) |
 | 🧅 **Network Privacy** | Tor / SOCKS / HTTP proxy for every lookup · **kill switch** · DNS-over-HTTPS when proxied |
@@ -56,10 +58,10 @@ Every data source was live-tested for v1.7.0. When a source is blocked, rate-lim
 
 ```bash
 # Download the latest release
-wget https://github.com/paulmmoore3416/inspector-rabbit/releases/latest/download/inspector-rabbit_1.7.0_amd64.deb
+wget https://github.com/paulmmoore3416/inspector-rabbit/releases/latest/download/inspector-rabbit_1.8.0_amd64.deb
 
 # Install
-sudo dpkg -i inspector-rabbit_1.7.0_amd64.deb
+sudo dpkg -i inspector-rabbit_1.8.0_amd64.deb
 
 # Launch
 inspector-rabbit
@@ -156,6 +158,47 @@ Bluetooth uses BlueZ through D-Bus (`bleak`) and needs only a powered-on adapter
 
 ---
 
+## 🧅 Onion Search (your own dark-web search engine)
+
+The **Onion Search** page is a search bar over a private index that lives on your computer
+(`~/.local/share/inspector-rabbit/onion/`). Searches are instant and never leave your machine. Press **Crawl** to
+grow the index: the crawler discovers onion services from Ahmia's public directory (and any addresses you add),
+fetches their pages over Tor and indexes the text.
+
+```bash
+sudo pacman -S tor            # or: sudo apt install tor   (the app runs its own private Tor instance)
+deploy/onion-search/crawl.sh --max-pages 500     # isolated crawl from the command line
+inspector-rabbit onion search "ransomware leak"  # search the index from the command line
+```
+
+**Isolation (recommended, needs rootless Podman).** The crawler runs in a container on an internal network with
+**no route to the internet**; a separate Tor container is its only way out. Both containers have read-only
+filesystems, no Linux capabilities, no-new-privileges and memory limits. The crawler can write only the index
+folder. `crawl.sh --leak-test` proves the crawler can't reach the internet directly. Without Podman the page
+crawls in-app through Inspector Rabbit's own Tor instance (SOCKS on 127.0.0.1:9060, SafeSocks on, exits with the app).
+
+**Safeguards**
+- Tor only, onion only: every request goes through Tor with DNS resolved by Tor. The crawler refuses to start
+  unless check.torproject.org confirms Tor. Clearnet links are never followed, and each site gets its own circuit.
+- Text only: only HTML and plain text under 2 MB are read; images, video, archives and other files are never
+  downloaded. No JavaScript, forms, logins or cookies. Only extracted text is stored.
+- Abuse material: sites on Ahmia's public ban list are never contacted. That list covers child sexual abuse
+  material and sites that asked not to be indexed. A local filter discards matching pages, and blocks a whole site
+  when its home page or titles match. A blocked site's pages are deleted and only a one-way hash of its address is
+  kept. Searches for abuse terms are refused and show where to report.
+- Polite: robots.txt honoured, one request per site every ~5 s, page caps per site and per run.
+- Results are shown as plain text; onion addresses are copied, never opened. Open them only in Tor Browser.
+
+## 📋 Client Audit Report
+
+For authorised security check-ups: enter the client's emails, usernames, phone numbers and business domains, and
+tick the network scan and Bluetooth sweep for on-site work. The page requires an authorisation reference and your
+confirmation that you hold signed written authorisation. It produces a report with a summary, a prioritised fix
+list (identical fixes grouped), findings by area, a device inventory, method and limits, and the source credits that
+Have I Been Pwned, Shodan and XposedOrNot require. Export as HTML, PDF or JSON.
+
+---
+
 ## 📋 Requirements
 
 - **OS**: Ubuntu 22.04+ / Debian 11+ (or any modern Linux)
@@ -222,6 +265,7 @@ QT_QPA_PLATFORM=offscreen python tests/gui_smoke.py                    # live en
 inspector-rabbit/
 ├── inspector_rabbit.py          # Entry point: GUI, or CLI when given a command
 ├── deploy/searxng/              # Private SearXNG instance (compose + start script)
+├── deploy/onion-search/         # Isolated onion crawler: Tor + crawler containers (rootless Podman)
 ├── build_deb.sh                 # .deb package builder
 ├── requirements.txt             # Python dependencies
 ├── assets/
@@ -252,6 +296,9 @@ inspector-rabbit/
     │   ├── net.py               # Proxy / kill switch / DoH / resolver cache
     │   ├── net_scanner.py       # LAN discovery, service scan, new-device baseline
     │   ├── bt_scanner.py        # Bluetooth scan + tracker detection
+    │   ├── onion_engine.py      # Onion crawler, safeguards and full-text index
+    │   ├── tor_manager.py       # Private Tor instance owned by the app
+    │   ├── audit_report.py      # Client audit: findings, fix list, HTML/PDF report
     │   ├── username_checker.py
     │   ├── domain_intel.py
     │   ├── email_osint.py

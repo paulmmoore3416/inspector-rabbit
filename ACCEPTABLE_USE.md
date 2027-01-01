@@ -44,6 +44,19 @@ You must not use Inspector Rabbit to:
 9. **Evade law enforcement or hide criminal activity.** The Tor and proxy options are for protecting your own
    privacy while researching, not for committing offences.
 
+## Onion search
+
+The onion crawler is for threat intelligence, research and journalism: finding leaked data, tracking ransomware
+and fraud, and studying the dark web. You must not use it, or modify it, to find, collect, store or share child
+sexual abuse material, or to buy or sell illegal goods or services. Keep the safety filters on. If you come across
+child sexual abuse material, don't download, screenshot or share it; report the address to the NCMEC CyberTipline
+(report.cybertip.org), the Internet Watch Foundation (report.iwf.org.uk) or your national hotline (inhope.org).
+
+## Client audits
+
+Run the Client Audit Report only for people who have given written consent and on networks and devices they own,
+under a signed authorisation. Give the report only to that client.
+
 ## Radio and Bluetooth
 
 The Bluetooth page only listens to public advertising broadcasts that devices send to everyone nearby. It

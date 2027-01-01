@@ -1,5 +1,5 @@
 """
-Inspector Rabbit - Dark Web / Exposure Lookup Module  v1.7.0
+Inspector Rabbit - Dark Web / Exposure Lookup Module  v1.8.0
 
 Sources:
   1. Ahmia.fi            — Tor hidden-service search index (clearnet)

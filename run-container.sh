@@ -15,7 +15,7 @@
 #     X11 socket lets any client read keystrokes from the whole desktop)
 set -euo pipefail
 
-IMAGE="localhost/inspector-rabbit:1.7.0"
+IMAGE="localhost/inspector-rabbit:1.8.0"
 VOLUME="inspector-rabbit-data"
 EXPORTS="${IR_EXPORTS:-$HOME/InspectorRabbit-exports}"
 HERE="$(cd "$(dirname "$0")" && pwd)"

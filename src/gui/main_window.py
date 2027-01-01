@@ -38,6 +38,8 @@ from .evidence_widget import EvidenceWidget
 from .netdiag_widget import NetDiagWidget
 from .network_scanner_widget import NetworkScannerWidget
 from .bluetooth_widget import BluetoothWidget
+from .onion_search_widget import OnionSearchWidget
+from .audit_widget import AuditWidget
 from .batch_widget import BatchWidget
 from .case_widget import CaseWidget
 
@@ -62,8 +64,10 @@ NAV_ITEMS = [
     ("🗺️", "Geo Map",      "geo"),
     ("📦", "Batch",        "batch"),
     ("📂", "Cases",        "cases"),
+    ("📋", "Audit Report", "audit"),
     ("🛡️",  "Counter Sur", "countersur"),
     ("🌑", "Dark Web",     "darkweb"),
+    ("🧅", "Onion Search", "onion"),
     ("🔬", "Evidence",     "evidence"),
     ("🔌", "Net Diag",     "netdiag"),
     ("📡", "Net Scanner",  "netscan"),
@@ -80,10 +84,10 @@ SIDEBAR_GROUPS = [
         "revimage", "breach", "social",
     ]),
     ("ANALYSIS", [
-        "crawler", "graph", "timeline", "geo", "batch", "cases",
+        "crawler", "graph", "timeline", "geo", "batch", "cases", "audit",
     ]),
     ("SECURITY", [
-        "countersur", "netscan", "bluetooth", "darkweb", "evidence", "netdiag",
+        "countersur", "netscan", "bluetooth", "darkweb", "onion", "evidence", "netdiag",
     ]),
     ("SYSTEM", ["settings"]),
 ]
@@ -122,7 +126,7 @@ class Sidebar(QWidget):
         name_lbl = QLabel("Inspector Rabbit")
         name_lbl.setObjectName("logoLabel")
         name_lbl.setFont(QFont("Ubuntu", 12, QFont.Weight.Bold))
-        ver_lbl = QLabel("OSINT SUITE  ·  v1.7.0")
+        ver_lbl = QLabel("OSINT SUITE  ·  v1.8.0")
         ver_lbl.setObjectName("logoSubLabel")
         ver_lbl.setFont(QFont("Ubuntu", 8))
         text_col.addWidget(name_lbl)
@@ -258,6 +262,8 @@ class MainWindow(QMainWindow):
         self.cases_page       = CaseWidget()
         self.countersur_page  = CounterSurveillanceWidget()
         self.darkweb_page     = DarkWebWidget()
+        self.onion_page       = OnionSearchWidget()
+        self.audit_page       = AuditWidget()
         self.evidence_page    = EvidenceWidget()
         self.netdiag_page     = NetDiagWidget()
         self.netscan_page     = NetworkScannerWidget()
@@ -284,9 +290,11 @@ class MainWindow(QMainWindow):
             self.timeline_page,   # 15 timeline
             self.geo_page,        # 16 geo
             self.batch_page,      # 17 batch
-            self.cases_page,      # 18 cases
+            self.cases_page,      # cases
+            self.audit_page,      # audit
             self.countersur_page, # 19 countersur
-            self.darkweb_page,    # 20 darkweb
+            self.darkweb_page,    # darkweb
+            self.onion_page,      # onion
             self.evidence_page,   # 21 evidence
             self.netdiag_page,    # 22 netdiag
             self.netscan_page,    # 23 netscan
@@ -414,6 +422,8 @@ class MainWindow(QMainWindow):
             ('netdiag',   self.netdiag_page),
             ('netscan',   self.netscan_page),
             ('bluetooth', self.bluetooth_page),
+            ('onion',     self.onion_page),
+            ('audit',     self.audit_page),
             ('batch',     self.batch_page),
             ('cases',     self.cases_page),
         ]
@@ -509,7 +519,7 @@ class MainWindow(QMainWindow):
             self.revimage_page, self.breach_page, self.social_page,
             self.geo_page, self.darkweb_page, self.evidence_page,
             self.netdiag_page, self.batch_page, self.cases_page,
-            self.netscan_page, self.bluetooth_page,
+            self.netscan_page, self.bluetooth_page, self.onion_page, self.audit_page,
         ]:
             if hasattr(page, 'apply_settings'):
                 page.apply_settings(settings)
@@ -525,7 +535,7 @@ class MainWindow(QMainWindow):
         <h2 style='color:#00f5ff;'>🐇 Inspector Rabbit</h2>
         <p style='color:#8b949e;'>Advanced OSINT Intelligence Suite</p>
         <br>
-        <p><b>Version:</b> 1.7.0</p>
+        <p><b>Version:</b> 1.8.0</p>
         <p><b>Modules:</b> 26, including network scanning and Bluetooth tracker detection</p>
         <p><b>Purpose:</b> Authorized Security Research</p>
         <p style='color:#8b949e;'>© 2026 Paul Moore · MIT License</p>
